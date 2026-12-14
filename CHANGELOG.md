@@ -3,6 +3,12 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.7.0 — 2026-12-14
+- New landscape layout: board on the left, Undo / Erase / Notes / Hint in a middle column, and Menu / Next / Pause / Restart above a 3×3 number pad on the right.
+- New setting: separate pencil pad. A dashed 1–9 row under the number pad adds or removes notes directly; the Notes switch is hidden. Notes already in the selected cell are highlighted on it.
+- Larger pencil marks in the cells.
+- In landscape, hints open as a panel over the controls.
+
 ## 1.6.0 — 2026-12-14
 - Phones in landscape get a play view: just the board and game buttons, using the full screen height, and full screen on Android after the first tap.
 - A Menu button opens levels, Go to puzzle and settings; Back to puzzle (or the phone's back gesture) returns. The timer pauses while the menu is open.

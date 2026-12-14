@@ -75,7 +75,7 @@ main{max-width:1000px;margin:auto;padding:20px max(16px,env(safe-area-inset-righ
 .c.e::after{content:"";position:absolute;left:22%;right:22%;bottom:12%;height:2px;background:var(--bad)}
 .c.h{animation:pop .5s}
 @keyframes pop{40%{transform:scale(1.15);background:var(--acc);color:#fff}}
-.n{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:6%;font-size:2.2cqw;font-weight:500;color:var(--soft)}
+.n{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:2%;font-size:3.3cqw;line-height:1;font-weight:500;color:var(--soft)}
 .n i{font-style:normal;display:grid;place-items:center}
 .n i.m{color:var(--acc);font-weight:900}
 .veil{grid-area:2/2;z-index:1;display:none;place-items:center;text-align:center;background:color-mix(in srgb,var(--bg) 93%,transparent);border-radius:6px;padding:20px}
@@ -94,7 +94,7 @@ aside{display:grid;gap:16px}
 #hint li{margin-bottom:6px}
 #hint .row{justify-content:start}
 #hint button{min-height:44px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:15px}
-.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools{display:grid;grid-auto-columns:minmax(0,1fr);gap:8px}
 .tools button{min-height:60px;border-radius:12px;background:var(--btn);display:grid;place-items:center;gap:2px;font-size:13px;font-weight:700;padding:8px 4px;position:relative}
 .tools svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .tools button[aria-pressed=true]{background:var(--band);color:#fff}
@@ -106,6 +106,14 @@ aside{display:grid;gap:16px}
 .pad button small{font-size:11px;font-weight:500;color:var(--soft)}
 .pad button:disabled{opacity:.3;cursor:default}
 .pad.notes button{color:var(--user)}
+#bNew .short{display:none}
+.pencil{display:none;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin-top:-6px}
+body.sep .pencil{display:grid}
+body.sep #bNotes{display:none}
+.tools{grid-auto-flow:column}
+.pencil button{min-height:44px;border-radius:10px;background:transparent;border:2px dashed var(--thin);color:var(--user);font-size:18px;font-weight:500;line-height:1}
+.pencil button.on{background:var(--btn);border-style:solid;border-color:var(--user);font-weight:900}
+.pencil button:disabled{opacity:.35;cursor:default}
 .acts{display:flex;gap:8px}
 .acts button{flex:1;min-height:48px;border-radius:12px;font-weight:700;white-space:nowrap;padding-inline:10px}
 .jump{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--soft);flex-wrap:wrap}
@@ -138,21 +146,27 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
  body:not(.menu) main{max-width:none;height:100vh;height:100dvh;margin:0;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"board stats" "board side";gap:8px 20px;align-content:start;
   padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
  body:not(.menu) section{display:contents}
- body:not(.menu) .stats{grid-area:stats;margin:0;font-size:15px;flex-wrap:nowrap;white-space:nowrap;justify-content:start;gap:20px}
- body:not(.menu) .wrapb{grid-area:board;--side:calc(100vh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:var(--side);max-width:none;margin:0}
- @supports(height:100dvh){body:not(.menu) .wrapb{--side:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
- body:not(.menu) aside{grid-area:side;align-self:stretch;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
- body:not(.menu) aside{justify-content:space-between}
- body:not(.menu) .tools button,body:not(.menu) .acts button{min-height:clamp(44px,14vh,60px)}
- body:not(.menu) .pad button{min-height:clamp(52px,24vh,96px)}
+ body:not(.menu) .stats{grid-area:stats;margin:0;font-size:15px;flex-wrap:wrap;white-space:nowrap;justify-content:start;gap:0 16px}
+ body:not(.menu) .wrapb{grid-area:board;--side:min(calc(100vh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 414px - env(safe-area-inset-left) - env(safe-area-inset-right)));width:var(--side);max-width:none;margin:0}
+ @supports(height:100dvh){body:not(.menu) .wrapb{--side:min(calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),calc(100vw - 414px - env(safe-area-inset-left) - env(safe-area-inset-right)))}}
+ /* layout: board | Undo/Erase/Notes/Hint column | stats, Menu/Next/Pause/Restart, 3x3 pad, pencil row */
+ body:not(.menu) main{grid-template-columns:auto 84px minmax(0,1fr);grid-template-rows:auto 44px minmax(0,1fr);grid-template-areas:"board tools stats" "board tools acts" "board tools pad";gap:8px 12px}
+ body.sep:not(.menu) main{grid-template-rows:auto 44px minmax(0,1fr) 50px;grid-template-areas:"board tools stats" "board tools acts" "board tools pad" "board tools pencil"}
+ body:not(.menu) aside{display:contents}
+ body:not(.menu) .tools{grid-area:tools;grid-auto-flow:row;grid-template-columns:1fr;grid-auto-rows:minmax(0,1fr);min-height:0}
+ body:not(.menu) .tools button{min-height:0;height:100%;grid-auto-flow:row;gap:2px}
+ body:not(.menu) .acts{grid-area:acts;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+ body:not(.menu) .acts button{min-height:0;height:100%;font-size:15px;padding-inline:4px}
+ body:not(.menu) .pad{grid-area:pad;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:8px;min-height:0}
+ body:not(.menu) .pad button{min-height:0;height:100%;font-size:26px}
+ body:not(.menu) .pencil{grid-area:pencil;margin:0}
+ body:not(.menu) .pencil button{min-height:0;height:100%}
+ body:not(.menu) #hint{position:fixed;z-index:5;right:max(12px,env(safe-area-inset-right));bottom:calc(8px + env(safe-area-inset-bottom));width:min(440px,52vw);max-height:calc(100vh - 16px);overflow:auto;box-shadow:0 8px 30px rgba(0,0,0,.35)}
+ #bNew .long{display:none}#bNew .short{display:inline}
  .keys{display:none}
- .tools button{min-height:44px;grid-auto-flow:column;justify-content:center;gap:6px}
- .pad{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
- .pad button{min-height:52px;font-size:22px}
- .acts button{min-height:44px;padding-inline:8px}
  #bMenu{display:block}
  body.menu main{grid-template-columns:minmax(0,1fr);max-width:640px}
- body.menu section,body.menu .tools,body.menu .pad,body.menu .acts,body.menu #hint{display:none}
+ body.menu section,body.menu .tools,body.menu .pad,body.menu .acts,body.menu #hint{display:none!important}
  body.menu #bBack{display:block;min-height:48px;border-radius:12px;font-weight:700}
  .jump>span{flex-basis:100%}
 }
@@ -191,9 +205,10 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
       <button id="bHint" title="Hint (H): press once for a short hint, again for the full explanation"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></svg>Hint<em id="hc" hidden>0</em></button>
     </div>
     <div class="pad" id="pad"></div>
+    <div class="pencil" id="pencil" aria-label="Pencil notes"></div>
     <div class="acts">
       <button class="big ghost" id="bMenu">Menu</button>
-      <button class="big" id="bNew">Next puzzle</button>
+      <button class="big" id="bNew"><span class="long">Next puzzle</span><span class="short">Next</span></button>
       <button class="big ghost" id="bPause">Pause</button>
       <button class="big ghost" id="bRestart">Restart</button>
     </div>
@@ -206,6 +221,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
     </form>
     <label class="opt"><input type="checkbox" id="oCheck" checked> Mark wrong digits as I go</label>
     <label class="opt"><input type="checkbox" id="oAuto" checked> Clear matching notes when I place a digit</label>
+    <label class="opt"><input type="checkbox" id="oSep"> Separate pencil pad for notes (no Notes switch)</label>
     <div class="inst" id="inst" hidden></div>
     <p class="keys">Keys: <kbd>1</kbd>–<kbd>9</kbd> place · <kbd>Shift</kbd>+digit note · <kbd>N</kbd> notes mode · arrows move · <kbd>⌫</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint (press again for more)</p>
     <p class="ver" id="ver"></p>
@@ -242,6 +258,7 @@ const solvedIds=()=>new Set(scores().map(s=>s.puzzle));
 const idLabel=id=>{const P=BYID.get(id);return P?`${LV[P.level-1]} #${String(P.n).padStart(3,'0')}`:'Custom puzzle'};
 
 // static pieces: tabs, pad, axis labels, board
+$('pencil').innerHTML=[...Array(9)].map((_,i)=>`<button data-d="${i+1}" aria-label="Note ${i+1}">${i+1}</button>`).join('');
 $('pad').innerHTML=[...Array(9)].map((_,i)=>`<button data-d="${i+1}" aria-label="${i+1}">${i+1}<small></small></button>`).join('');
 const grp=f=>[0,1,2].map(g=>`<div>${[0,1,2].map(k=>`<span>${f(g*3+k)}</span>`).join('')}</div>`).join('');
 $('axT').innerHTML=grp(k=>k+1);$('axL').innerHTML=grp(k=>X.RN[k]);
@@ -258,7 +275,7 @@ function veil(html){$('veilIn').innerHTML=html||'';$('veil').classList.toggle('o
 function open(id){
  const P=BYID.get(id);if(!P)return;
  save(); // park the current game first
- const prefs=S?{notes_on:S.notes_on,check:S.check,auto:S.auto}:{notes_on:false,check:true,auto:true},kept=games()[id];
+ const prefs=S?{notes_on:S.notes_on,check:S.check,auto:S.auto,sep:!!S.sep}:{notes_on:false,check:true,auto:true,sep:false},kept=games()[id];
  paused=false;$('bPause').textContent='Pause';
  if(kept&&!kept.done){const {at,...g}=kept;S={...g,hist:g.hist||[],sel:-1,hint:null,...prefs}}
  else{const given=[...P.p].map(Number),sol=X.solve(given,1).sol;
@@ -344,15 +361,17 @@ function render(){
   else el.textContent='';
   el.setAttribute('aria-label',`${nm(i)}${v?', '+v:', empty'}${g?', given':''}`);
  }
- for(const b of $('pad').children){const d=+b.dataset.d,left=9-count[d];b.disabled=left<=0&&!S.notes_on;b.querySelector('small').textContent=left>0?left+' left':'done'}
- $('pad').classList.toggle('notes',S.notes_on);
+ for(const b of $('pad').children){const d=+b.dataset.d,left=9-count[d];b.disabled=left<=0&&!(S.notes_on&&!S.sep);b.querySelector('small').textContent=left>0?left+' left':'done'}
+ const notesMode=S.notes_on&&!S.sep;$('pad').classList.toggle('notes',notesMode);
+ document.body.classList.toggle('sep',!!S.sep);
+ {const i=S.sel,off=i<0||!!S.given[i]||!!S.cur[i];for(const b of $('pencil').children){const d=+b.dataset.d;b.disabled=off;b.classList.toggle('on',!off&&!!(S.notes[i]>>(d-1)&1))}}
  $('bNotes').setAttribute('aria-pressed',S.notes_on);
  for(const b of $('lv').children)b.setAttribute('aria-pressed',+b.dataset.l===S.lv);
  $('sId').textContent=idLabel(S.id);
  $('sMs').textContent=S.check?S.ms:'off';
  $('sTm').textContent=fmt(S.t);
  const hn=S.hints.short+S.hints.long+S.hints.filled;$('hc').hidden=!hn;$('hc').textContent=hn;
- $('oCheck').checked=S.check;$('oAuto').checked=S.auto;
+ $('oCheck').checked=S.check;$('oAuto').checked=S.auto;$('oSep').checked=!!S.sep;
  const best=(load(BEST)||{})[S.lv];
  $('best').textContent=best!=null?`Best ${LV[S.lv]} time without hints: ${fmt(best)}`:'Fill every row, column and box with 1–9.';
  renderHint();
@@ -360,7 +379,8 @@ function render(){
 
 // events
 $('board').addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!busy()){S.sel=+c.dataset.i;render()}});
-$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)(S.notes_on?note:place)(+b.dataset.d)});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)(S.notes_on&&!S.sep?note:place)(+b.dataset.d)});
+$('pencil').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)note(+b.dataset.d)});
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&BANK.length)nextIn(+b.dataset.l,0)});
 $('veil').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)b.dataset.go==='up'?nextIn(S.lv+1,0):nextIn(S.lv,S.id||0);if(e.target.closest('[data-resume]'))togglePause()});
 $('hint').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;if(a==='more')hint();else if(a==='fill')fillHint();else{S.hint=null;render()}});
@@ -378,6 +398,7 @@ $('jumpL').onchange=jumpRange;
 $('jump').addEventListener('submit',e=>{e.preventDefault();const lv=+$('jumpL').value,n=+$('jumpN').value,P=BANK.find(p=>p.level===lv+1&&p.n===n);if(P)open(P.id)});
 $('oCheck').onchange=e=>{S.check=e.target.checked;save();render()};
 $('oAuto').onchange=e=>{S.auto=e.target.checked;save();render()};
+$('oSep').onchange=e=>{S.sep=e.target.checked;if(S.sep)S.notes_on=false;save();render()};
 function togglePause(){
  if(!S||S.done)return;paused=!paused;$('bPause').textContent=paused?'Resume':'Pause';
  veil(paused?`<h2>Paused</h2><p>${idLabel(S.id)} · ${fmt(S.t)}</p><button class="big" data-resume>Resume</button>`:'');
