@@ -1,0 +1,33 @@
+# Changelog
+
+Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
+Puzzle numbers (for example "Hard #017") never change between versions.
+
+## 1.5.0 — 2026-12-14
+- Version numbers: shown at the bottom of the page, stored with each solve record, and used to name the offline cache.
+- Added this changelog and git tags for releases.
+
+## 1.4.1 — 2026-12-14
+- Phones in landscape: slim one-row header, board sized to the screen height, controls beside it.
+- Wide screens: the board stays within the window height.
+
+## 1.4.0 — 2026-12-14
+- Progress is kept per puzzle: switch puzzles and come back to where you left off. Puzzles in progress show "…" in the number list.
+- Installable app: install button (Chrome, Edge, Android), Add to Home Screen tip (iPhone, iPad), offline play, app icons, padding for notched phones.
+
+## 1.3.0 — 2026-12-14
+- Renamed the game to abozerudoku.
+- Published on GitHub Pages at https://abozer.github.io/abozerudoku/.
+
+## 1.2.0 — 2026-12-14
+- Puzzle bank grown to 1,600: Beginner 150, Easy 200, Medium 300, Hard 300, Expert 300, Master 200, Extreme 150. The first 1,008 are unchanged.
+- Puzzles named per level ("Hard #001"); each keeps a permanent hidden id.
+- "Go to puzzle" with a level dropdown and a number dropdown that opens at the current puzzle and ticks solved ones.
+
+## 1.1.0 — 2026-12-14
+- Prebuilt bank of 1,008 puzzles (144 per level), each with one solution, graded by the hardest technique needed.
+- Two-tier hints: a short nudge, then a full step-by-step explanation, naming cells by row A–I and column 1–9.
+- Row and column labels around the board; a record saved for each solve.
+
+## 1.0.0 — 2026-12-14
+- First version: 9×9 Sudoku with seven levels, puzzles generated in the browser, notes, undo, hints, mistake checking, timer and pause.

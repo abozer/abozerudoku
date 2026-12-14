@@ -119,6 +119,7 @@ aside{display:grid;gap:16px}
 .inst{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}
 .inst[hidden]{display:none}
 .inst button{min-height:44px;padding:8px 16px;border-radius:10px;font-weight:700}
+.ver{font-size:13px;color:var(--soft);margin:0}
 .keys{font-size:13px;color:var(--soft);margin:0}
 kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-radius:4px;padding:0 5px}
 /* side-by-side layout on wide screens: keep the board within the window height */
@@ -193,12 +194,14 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
     <label class="opt"><input type="checkbox" id="oAuto" checked> Clear matching notes when I place a digit</label>
     <div class="inst" id="inst" hidden></div>
     <p class="keys">Keys: <kbd>1</kbd>–<kbd>9</kbd> place · <kbd>Shift</kbd>+digit note · <kbd>N</kbd> notes mode · arrows move · <kbd>⌫</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint (press again for more)</p>
+    <p class="ver" id="ver"></p>
   </aside>
 </main>
+<script src="version.js"></script>
 <script src="logic.js"></script>
 <script>
 {
-const X=window.SudokuLogic;
+const X=window.SudokuLogic,VERSION=window.ABOZERUDOKU_VERSION||'dev';
 const LV=['Beginner','Easy','Medium','Hard','Expert','Master','Extreme'];
 const {R,C,PEERS,nm}=X;
 const $=id=>document.getElementById(id);
@@ -299,7 +302,7 @@ function finish(){
   S.done=true;S.sel=-1;
   const help=S.hints.short+S.hints.long+S.hints.filled;
   // one record per solve: ready to send to a shared leaderboard later
-  const rec={puzzle:S.id,level:S.lv+1,levelNumber:BYID.get(S.id)?.n,time:S.t,mistakes:S.ms,shortHints:S.hints.short,longHints:S.hints.long,filledByHint:S.hints.filled,solvedAt:new Date().toISOString()};
+  const rec={puzzle:S.id,level:S.lv+1,levelNumber:BYID.get(S.id)?.n,time:S.t,mistakes:S.ms,shortHints:S.hints.short,longHints:S.hints.long,filledByHint:S.hints.filled,solvedAt:new Date().toISOString(),appVersion:VERSION};
   if(S.id){const all=scores();all.push(rec);store(SCORES,all)}
   const best=load(BEST)||{},prev=best[S.lv],isBest=!help&&(prev==null||S.t<prev);
   if(isBest){best[S.lv]=S.t;store(BEST,best)}
@@ -392,6 +395,7 @@ addEventListener('appinstalled',()=>{$('inst').hidden=true});
 if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&location.protocol==='https:'){$('inst').innerHTML='<span>To install on iPhone or iPad: tap Share, then <b>Add to Home Screen</b>.</span>';$('inst').hidden=false}
 fetch('puzzles.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
  BANK=data;BYID=new Map(data.map(p=>[p.id,p]));
+ $('ver').textContent=`abozerudoku v${VERSION} · ${data.length.toLocaleString('en')} puzzles`;
  $('jumpL').innerHTML=LV.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
  const saved=load(KEY);
  if(saved&&Array.isArray(saved.cur)&&saved.cur.length===81){

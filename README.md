@@ -16,12 +16,17 @@ A 9×9 Sudoku game with 1,600 numbered puzzles across seven levels, and hints th
 - Installable app: add it to your home screen and play offline.
 - Progress, best times and a record of each solve are saved in the browser (localStorage).
 
+## Versions
+
+The current version is in `version.js` and shown at the bottom of the page; see `CHANGELOG.md` for what changed. To release: bump `version.js`, add a changelog entry, commit, and tag the commit `vX.Y.Z`.
+
 ## Files
 
 - `index.html` — the game page.
+- `version.js` — the app version.
 - `logic.js` — solver, difficulty grader and hint engine (shared by the page and the build script).
 - `puzzles.json` — the puzzle bank. Each entry: `id` (permanent global id), `level` (1–7), `n` (number within the level), `clues`, `p` (81 digits, 0 = empty).
-- `sw.js` — service worker: caches the game for offline play. Bump `CACHE` when adding files it should precache.
+- `sw.js` — service worker: caches the game for offline play. Its cache is named after the version, so each release refreshes it.
 - `manifest.webmanifest`, `icons/` — app name and icons for installing.
 - `build.js` — adds puzzles to the bank without changing existing ones. Edit `TARGET` and run `node build.js`.
 
