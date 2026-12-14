@@ -44,7 +44,7 @@ header{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset
 h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:900;letter-spacing:-.01em}
 h1 b{color:var(--acc)}
 .top p{margin:0 0 4px;color:#c6cff0;font-size:15px}
-.lv{max-width:1000px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.lv{max-width:1000px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;padding:4px 8px 0 0}
 .lv button{flex:none;min-height:44px;padding:8px 14px 10px;border-radius:10px 10px 0 0;background:transparent;color:#c6cff0;font-weight:700;font-size:15px}
 .lv button span{display:block;font-size:12px;font-weight:500;opacity:.8;line-height:1.2}
 .lv button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
@@ -191,7 +191,11 @@ body.learn main{display:none}
 .toc{display:grid;gap:10px;margin:18px 0 8px}
 .toc div{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .toc b{font-size:13px;color:var(--soft);min-width:96px}
-.toc button{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--btn);font-size:14px;font-weight:700}
+.toc button{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--btn);font-size:14px;font-weight:700;position:relative}
+.toc em,.lv button.tech em{position:absolute;top:-5px;right:-4px;font-style:normal;font-size:11px;font-weight:900;background:var(--acc);color:#fff;border-radius:8px;min-width:16px;padding:0 4px;line-height:16px;text-align:center}
+.toc em[hidden],.tq h4 em[hidden]{display:none}
+.lv button.tech em{top:-3px;right:-6px;background:#ffd97a;color:#1d2f6f}
+.tq h4 .done{font-style:normal;font-size:12px;vertical-align:4px;margin-left:8px;background:var(--acc);color:#fff;border-radius:8px;padding:0 6px;line-height:16px}
 .tier{margin:34px 0 0;padding-top:12px;border-top:3px solid var(--line)}
 .tier h3{margin:0;font-size:22px}
 .tier>p{margin:2px 0 0;color:var(--soft)}
@@ -290,7 +294,7 @@ body.learn main{display:none}
 </main>
 <div id="learn">
   <div class="lhead"><h2>Techniques</h2><button class="big" id="lBack">Back to puzzle</button></div>
-  <p class="lint">Sudoku never needs a lucky guess: every step follows from a rule. Here they are from simple to very hard. Examples from Intermediate on show <b>notes</b> (pencil marks), the small digits a cell can still be. Each example is a real moment from a puzzle in this game. Try to find the step, then tap <b>Show the answer</b>.</p>
+  <p class="lint">Sudoku never needs a lucky guess: every step follows from a rule. Here they are from simple to very hard. Examples from Intermediate on show <b>notes</b> (pencil marks), the small digits a cell can still be. Each example is a real moment from a puzzle in this game. Try to find the step, then tap <b>Show the answer</b>, or <b>Show me another example</b> for a different board.</p>
   <nav class="toc" id="ltoc" aria-label="Techniques"></nav>
   <div id="llist"><p>Loading…</p></div>
 </div>
@@ -336,7 +340,7 @@ $('board').addEventListener('animationend',e=>e.target.classList.remove('h'));
 function tabs(){
  const done=solvedIds();
  $('lv').innerHTML=LV.map((n,i)=>{const ids=BANK.filter(p=>p.level===i+1);return`<button data-l="${i}" aria-pressed="${S&&S.lv===i&&!inLearn()}">${n}<span>${ids.filter(p=>done.has(p.id)).length} / ${ids.length} solved</span></button>`}).join('')+
-  `<button class="tech" data-t aria-pressed="${inLearn()}">Techniques</button>`;
+  `<button class="tech" data-t aria-pressed="${inLearn()}">Techniques${(n=>n?`<em title="${n} of ${TECH?TECH.techniques.length:18} techniques looked at">${n}</em>`:'')(Object.keys(learned()).length)}</button>`;
 }
 function veil(html){$('veil').classList.remove('paused','peek');$('veilIn').innerHTML=html||'';$('veil').classList.toggle('on',!!html)}
 
@@ -492,6 +496,8 @@ $('bMenu').onclick=()=>{location.hash='menu';scrollTo(0,0)};
 $('bBack').onclick=closeMenu;
 
 // ---- Techniques guide: #techniques, or #learn-<id> for one technique; Back closes it ----
+const LEARNED='sudoku7-learned'; // techniques whose answer you've looked at: {id: time}
+const learned=()=>load(LEARNED)||{};
 const LEARN_RE=/^#(techniques|learn-[\w-]+)$/;let learnPushed=false,TECH=null,techDone=false;
 function inLearn(){return document.body.classList.contains('learn')}
 const techLoad=fetch('techniques.json').then(r=>r.ok?r.json():null).then(d=>{TECH=d;return d}).catch(()=>null);
@@ -513,8 +519,8 @@ function learnLinks(ids){
  const by=new Map(TECH.techniques.map(t=>[t.id,t])),ts=ids.map(i=>by.get(i)).filter(Boolean);
  return ts.length?`<p class="learnl">Learn: ${ts.map(t=>`<a href="#learn-${t.id}">${esc(t.name)}</a>`).join(' · ')}</p>`:'';
 }
-function miniBoard(t){
- const e=t.example,key=new Set(e.key||[]),reg=new Set(e.region||[]),g1=new Set(e.groups?e.groups[0]:[]),g2=new Set(e.groups?e.groups[1]:[]);
+function miniBoard(t,e){
+ const key=new Set(e.key||[]),reg=new Set(e.region||[]),g1=new Set(e.groups?e.groups[0]:[]),g2=new Set(e.groups?e.groups[1]:[]);
  const el=new Set((e.elim||[]).map(([i,d])=>i*10+d)),pl=e.place?e.place[0]:-1,dg=new Set(e.digit?[e.digit]:e.elim?e.elim.map(x=>x[1]):[]);
  let h='<span></span>'+[...Array(9)].map((_,c)=>`<span>${c+1}</span>`).join('');
  for(let r=0;r<9;r++){
@@ -535,28 +541,43 @@ function miniBoard(t){
 }
 function renderTech(d){
  techDone=true;
- $('ltoc').innerHTML=d.tiers.map(tr=>`<div><b>${esc(tr.name)}</b>${d.techniques.filter(t=>t.tier===tr.id).map(t=>`<button data-to="${t.id}">${esc(t.name)}</button>`).join('')}</div>`).join('');
+ $('ltoc').innerHTML=d.tiers.map(tr=>`<div><b>${esc(tr.name)}</b>${d.techniques.filter(t=>t.tier===tr.id).map(t=>`<button data-to="${t.id}">${esc(t.name)}<em${learned()[t.id]?'':' hidden'} aria-label="done">✓</em></button>`).join('')}</div>`).join('');
  $('llist').innerHTML=d.tiers.map(tr=>`<section class="tier"><h3>${esc(tr.name)}</h3><p>${esc(tr.blurb)}</p>`+d.techniques.filter(t=>t.tier===tr.id).map(t=>`
-  <article class="tq" id="learn-${t.id}">
+  <article class="tq" id="learn-${t.id}" data-k="0">
    <div class="tt">
-    <h4>${esc(t.name)}${t.aka?` <small>also called ${esc(t.aka)}</small>`:''}</h4>
+    <h4>${esc(t.name)}<em class="done"${learned()[t.id]?'':' hidden'} title="You've looked at an answer">✓</em>${t.aka?` <small>also called ${esc(t.aka)}</small>`:''}</h4>
     <p>${esc(t.what)}</p>
     <h5>How to spot it</h5><ul>${t.spot.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    </div>
-   <div class="te">
-    <h5>Example</h5>
-    <div class="find"><b>Can you find it?</b> ${esc(t.example.find)}</div>
-    <div class="ans">${esc(t.example.text)}</div>
-    <div class="row"><button class="big" data-rev>Show the answer</button>${t.practice.map((id,k)=>`<button class="big ghost" data-play="${id}">${k?'':'Play '}${esc(idLabel(id))}</button>`).join('')}</div>
-   </div>
-   ${miniBoard(t)}
+   ${exampleHTML(t,0)}
   </article>`).join('')+'</section>').join('');
+}
+// one example at a time: text and buttons, then the board
+function exampleHTML(t,k){
+ const e=t.examples[k],n=t.examples.length;
+ return `<div class="te">
+    <h5>Example${n>1?` ${k+1} of ${n}`:''}</h5>
+    <div class="find"><b>Can you find it?</b> ${esc(e.find)}</div>
+    <div class="ans">${esc(e.text)}</div>
+    <div class="row"><button class="big" data-rev>Show the answer</button>${n>1?'<button class="big ghost" data-next>Show me another example</button>':''}<button class="big ghost" data-play="${e.puzzle}">Play ${esc(idLabel(e.puzzle))}</button></div>
+   </div>
+   ${miniBoard(t,e)}`;
 }
 $('ltoc').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)document.getElementById('learn-'+b.dataset.to).scrollIntoView({behavior:'smooth',block:'start'})});
 $('llist').addEventListener('click',e=>{
- const r=e.target.closest('[data-rev]');if(r){const a=r.closest('.tq'),on=a.classList.toggle('rev');r.textContent=on?'Hide the answer':'Show the answer';return}
+ const r=e.target.closest('[data-rev]');if(r){const a=r.closest('.tq'),on=a.classList.toggle('rev');r.textContent=on?'Hide the answer':'Show the answer';if(on)markLearned(a.id.slice(6));return}
+ const x=e.target.closest('[data-next]');
+ if(x){const a=x.closest('.tq'),t=TECH.techniques.find(t=>'learn-'+t.id===a.id),k=(+a.dataset.k+1)%t.examples.length;
+  a.dataset.k=k;a.classList.remove('rev');a.querySelector('.te').remove();a.querySelector('.mini').remove();a.insertAdjacentHTML('beforeend',exampleHTML(t,k));
+  a.querySelector('[data-next]').focus({preventScroll:true});return}
  const p=e.target.closest('[data-play]');if(p&&BANK.length)open(+p.dataset.play);
 });
+function markLearned(id){
+ const l=learned();if(!l[id]){l[id]=Date.now();store(LEARNED,l)}
+ const b=document.querySelector(`#ltoc [data-to="${id}"] em`);if(b)b.hidden=false;
+ const h=document.querySelector(`#learn-${id} h4 .done`);if(h)h.hidden=false;
+ tabs();
+}
 $('lBack').onclick=closeLearn;
 document.addEventListener('keydown',e=>{
  if(!S||e.target.closest('input'))return;

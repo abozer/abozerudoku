@@ -3,6 +3,10 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.10.0 — 2026-12-14
+- Each technique now has up to 8 real examples (Swordfish has 5, as only 5 puzzles use it). "Show me another example" steps through them, and "Play" opens the puzzle the current example comes from.
+- Techniques progress: once you tap Show the answer for a technique, its button gets a ✓ badge (also next to its heading), and the Techniques tab shows how many you've looked at. Saved on this device.
+
 ## 1.9.1 — 2026-12-14
 - The Techniques tab is now a green button with no subtitle, so it stands apart from the levels.
 

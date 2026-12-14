@@ -70,9 +70,15 @@ const T = [
     spot: ['Choose a cell with two options that touches a lot of others.', 'Use a pencil or Undo to try one option; if it breaks, undo and take the other.']},
 ];
 
-// Choose an example for each technique: the easiest puzzle that uses it, with a small, readable step.
+// Choose examples for each technique: the best moment in each puzzle that uses it (easy puzzles, small readable steps),
+// then the top EXAMPLES puzzles. The first is shown first; "Show me another example" steps through the rest.
+const EXAMPLES = 8;
 const best = {}, uses = {};
-const take = (id, score, ex) => { (uses[id] = uses[id] || new Set()).add(ex.puzzle); if (!best[id] || score < best[id].score) best[id] = {score, ex} };
+const take = (id, score, ex) => {
+  (uses[id] = uses[id] || new Set()).add(ex.puzzle);
+  const m = best[id] = best[id] || new Map(), b = m.get(ex.puzzle);
+  if (!b || score < b.score) m.set(ex.puzzle, {score, ex});
+};
 for (const p of bank) {
   const g = [...p.p].map(Number), sol = L.solve(g, 2).sol, cand = L.candidates(g);
   let n = 0, s;
@@ -124,12 +130,14 @@ function singleText(id, s, g) {
 }
 
 const out = {tiers: TIERS, techniques: T.map(t => {
-  const b = best[t.id]; if (!b) throw new Error('no example for ' + t.id);
-  const ex = b.ex; ex.cand = ex.cand.map(m => m); ex.label = `${LEVELS[ex.level - 1]} #${String(ex.n).padStart(3, '0')}`;
-  // practice: up to 3 puzzles at the easiest level that use it, plus the example's own puzzle first
-  const ids = [...uses[t.id]].map(id => bank[id - 1]).sort((a, b) => a.level - b.level || a.id - b.id);
-  const practice = [ex.puzzle, ...ids.map(p => p.id).filter(id => id !== ex.puzzle)].slice(0, 3);
-  return {...t, example: ex, practice, count: uses[t.id].size};
+  if (!best[t.id]) throw new Error('no example for ' + t.id);
+  const examples = [...best[t.id].values()].sort((a, b) => a.score - b.score).slice(0, EXAMPLES).map(({ex}) => {
+    ex.label = `${LEVELS[ex.level - 1]} #${String(ex.n).padStart(3, '0')}`;
+    if (!t.marks) delete ex.cand; // basics show no pencil marks
+    else ex.cand = ex.cand.map((m, i) => +ex.g[i] ? 0 : m);
+    return ex;
+  });
+  return {...t, examples, count: uses[t.id].size};
 })};
 fs.writeFileSync(__dirname + '/techniques.json', JSON.stringify(out));
-for (const t of out.techniques) console.log(t.id.padEnd(20), t.example.label.padEnd(14), 'used in', t.count, 'puzzles');
+for (const t of out.techniques) console.log(t.id.padEnd(20), String(t.examples.length).padEnd(3), t.examples.map(e => e.label).join(', '));
