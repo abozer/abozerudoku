@@ -107,16 +107,85 @@ function findStep(g, cand) {
       if (e.length) return {type: 'ywing', rank: 4, p, w1, w2, a1: digitsOf(cand[w1] & cand[p])[0], a2: digitsOf(cand[w2] & cand[p])[0], z, ds: [a, b, z], prem: [p, w1, w2], elim: e};
     }
   }
+  // ---- rank 5: Extreme techniques ----
+  // XYZ-wing: pivot {x,y,z}, wings {x,z} and {y,z} that see it
+  for (let p = 0; p < 81; p++) {
+    if (POP[cand[p]] !== 3) continue;
+    const ws = bi.filter(w => sees(p, w) && (cand[w] & ~cand[p]) === 0);
+    for (const [w1, w2] of combos(ws, 2)) {
+      if (cand[w1] === cand[w2] || (cand[w1] | cand[w2]) !== cand[p]) continue;
+      const zm = cand[w1] & cand[w2]; if (POP[zm] !== 1) continue;
+      const z = digitsOf(zm)[0], e = [];
+      for (let i = 0; i < 81; i++) if (i !== p && i !== w1 && i !== w2 && sees(i, p) && sees(i, w1) && sees(i, w2) && cand[i] & zm) e.push([i, z]);
+      if (e.length) return {type: 'xyzwing', rank: 5, p, w1, w2, z, ds: digitsOf(cand[p]), prem: [p, w1, w2], elim: e};
+    }
+  }
+  // Swordfish: three lines where d fits in only 2-3 spots, all inside the same three crossing lines
+  for (let d = 1; d <= 9; d++) for (const [base, cross, f] of [[0, 9, C], [9, 0, R]]) {
+    const lines = UN.slice(base, base + 9).map((u, k) => ({k, w: has(u, d) ? [] : where(u, d)})).filter(x => x.w.length >= 2 && x.w.length <= 3);
+    for (const trio of combos(lines, 3)) {
+      const xs = [...new Set(trio.flatMap(t => t.w.map(f)))]; if (xs.length !== 3) continue;
+      const prem = trio.flatMap(t => t.w), e = [];
+      for (const x of xs) e.push(...el(UN[cross + x].c.filter(i => !prem.includes(i)), d));
+      if (e.length) return {type: 'swordfish', rank: 5, d, lines: trio.map(t => UN[base + t.k]), cross: xs.sort((a, b) => a - b).map(x => UN[cross + x]), prem, elim: e};
+    }
+  }
+  // Simple colouring: follow d through units where it has exactly two spots
+  for (let d = 1; d <= 9; d++) {
+    const adj = new Map();
+    for (const u of UN) { if (has(u, d)) continue; const w = where(u, d); if (w.length !== 2) continue;
+      for (const [a, b] of [w, [w[1], w[0]]]) { if (!adj.has(a)) adj.set(a, new Set()); adj.get(a).add(b) } }
+    const seen = new Set();
+    for (const start of adj.keys()) {
+      if (seen.has(start)) continue;
+      const col = new Map([[start, 0]]), q = [start]; seen.add(start);
+      while (q.length) { const c = q.shift(); for (const n of adj.get(c)) if (!col.has(n)) { col.set(n, 1 - col.get(c)); seen.add(n); q.push(n) } }
+      if (col.size < 4) continue;
+      const groups = [[], []]; for (const [c, k] of col) groups[k].push(c);
+      for (const k of [0, 1]) for (const [a, b] of combos(groups[k], 2)) if (sees(a, b))
+        return {type: 'coloring', rank: 5, rule: 'wrap', d, groups, bad: k, pair: [a, b], prem: [...col.keys()], elim: groups[k].map(i => [i, d])};
+      const e = [];
+      for (let i = 0; i < 81; i++) if (!col.has(i) && cand[i] >> (d - 1) & 1 && groups[0].some(a => sees(i, a)) && groups[1].some(b => sees(i, b))) e.push([i, d]);
+      if (e.length) return {type: 'coloring', rank: 5, rule: 'trap', d, groups, prem: [...col.keys()], elim: e};
+    }
+  }
+  // Unique rectangle type 1: three corners hold only {a,b}; the fourth can't be a or b
+  for (const [r1, r2] of combos([0, 1, 2, 3, 4, 5, 6, 7, 8], 2)) for (const [c1, c2] of combos([0, 1, 2, 3, 4, 5, 6, 7, 8], 2)) {
+    const q = [r1 * 9 + c1, r1 * 9 + c2, r2 * 9 + c1, r2 * 9 + c2];
+    if (q.some(i => g[i]) || new Set(q.map(BX)).size !== 2) continue;
+    const pairs = q.filter(i => POP[cand[i]] === 2); if (pairs.length !== 3) continue;
+    const m = cand[pairs[0]]; if (!pairs.every(i => cand[i] === m)) continue;
+    const t = q.find(i => !pairs.includes(i)); if ((cand[t] & m) !== m) continue;
+    return {type: 'ur', rank: 5, corners: q, t, ds: digitsOf(m), prem: q, elim: digitsOf(m).map(d => [t, d])};
+  }
+  // XY-chain: two-option cells linked end to end; one of the two ends must be z
+  for (const s0 of bi) for (const z of digitsOf(cand[s0])) {
+    const first = digitsOf(cand[s0] & ~(1 << (z - 1)))[0];
+    const found = (function dfs(path, out) {
+      const last = path[path.length - 1];
+      for (const n of bi) {
+        if (path.includes(n) || !sees(last, n) || !(cand[n] >> (out - 1) & 1)) continue;
+        const nxt = digitsOf(cand[n] & ~(1 << (out - 1)))[0], chain = [...path, n];
+        if (nxt === z && chain.length >= 4) {
+          const e = []; for (let i = 0; i < 81; i++) if (!chain.includes(i) && cand[i] >> (z - 1) & 1 && sees(i, s0) && sees(i, n)) e.push([i, z]);
+          if (e.length) return {chain, e};
+        }
+        if (chain.length < 8) { const f = dfs(chain, nxt); if (f) return f }
+      }
+      return null;
+    })([s0], first);
+    if (found) return {type: 'xychain', rank: 5, z, chain: found.chain, pairs: found.chain.map(i => digitsOf(cand[i])), ds: [...new Set(found.chain.flatMap(i => digitsOf(cand[i])))], prem: found.chain, elim: found.e};
+  }
   return null;
 }
 
 function place(g, cand, i, d) { g[i] = d; cand[i] = 0; for (const p of PEERS[i]) cand[p] &= ~(1 << (d - 1)) }
 
-// Solve by logic only: returns the hardest rank needed (5 = needs search)
+// Solve by logic only: returns the hardest rank needed (6 = logic gets stuck, needs trial and error)
 function grade(p) {
   const g = p.slice(), cand = candidates(g); let max = 0, steps = 0;
   while (g.includes(0)) {
-    const s = findStep(g, cand); if (!s) return {rank: 5, steps};
+    const s = findStep(g, cand); if (!s) return {rank: 6, steps};
     steps++; max = Math.max(max, s.rank);
     if (s.elim) for (const [i, d] of s.elim) cand[i] &= ~(1 << (d - 1)); else place(g, cand, s.i, s.d);
   }
@@ -125,7 +194,11 @@ function grade(p) {
 
 const NAMES = {pointing: 'pointing pair', claiming: 'box-line reduction', nakedset: 'naked', hiddenset: 'hidden', xwing: 'X-wing', ywing: 'Y-wing'};
 const setName = s => (s.type === 'nakedset' ? 'naked ' : 'hidden ') + (s.prem.length === 2 ? 'pair' : 'triple');
-const elimText = e => { const by = {}; for (const [i, d] of e) (by[d] = by[d] || []).push(nm(i)); return Object.keys(by).map(d => `${d} from ${list(by[d])}`).join('; ') };
+const elimText = e => {
+  const by = {}; for (const [i, d] of e) (by[d] = by[d] || []).push(nm(i));
+  const same = {}; for (const d of Object.keys(by)) { const k = list(by[d]); (same[k] = same[k] || []).push(d) } // digits with the same cells read together
+  return Object.entries(same).map(([cells, ds]) => `${list(ds)} from ${cells}`).join('; ');
+};
 
 // Explain an elimination step (long form)
 function explainElim(s) {
@@ -136,6 +209,14 @@ function explainElim(s) {
     case 'hiddenset': return `In ${uname(s.u)}, ${list(s.ds)} only fit in ${list(s.prem.map(nm))} (a ${setName(s)}). Those cells must hold exactly those digits, so remove ${elimText(s.elim)}.`;
     case 'xwing': return `${s.d} has exactly two spots in ${uname(s.lines[0])} and in ${uname(s.lines[1])}: ${list(s.prem.map(nm))}, lined up in ${s.cross[0].t}s ${s.cross[0].t === 'row' ? RN[s.cross[0].k] : s.cross[0].k + 1} and ${s.cross[1].t === 'row' ? RN[s.cross[1].k] : s.cross[1].k + 1} (an X-wing). Whichever way it falls, those two ${s.cross[0].t}s get their ${s.d} from these cells, so remove ${elimText(s.elim)}.`;
     case 'ywing': return `${nm(s.p)} is either ${s.a1} or ${s.a2}. If it's ${s.a1}, ${nm(s.w1)} must be ${s.z}; if it's ${s.a2}, ${nm(s.w2)} must be ${s.z} (a Y-wing with ${nm(s.p)} as the pivot). Either way one of them is ${s.z}, so any cell that sees both can't be ${s.z}: remove ${elimText(s.elim)}.`;
+    case 'xyzwing': return `${nm(s.p)} can be ${listOr(s.ds)}. ${nm(s.w1)} and ${nm(s.w2)} each hold ${s.z} and one of ${nm(s.p)}'s other digits. Whatever ${nm(s.p)} turns out to be, one of these three cells is ${s.z} (an XYZ-wing). A cell that sees all three can't be ${s.z}: remove ${elimText(s.elim)}.`;
+    case 'swordfish': return `${s.d} has only two or three spots in each of ${list(s.lines.map(uname))}, and all of them fall in ${s.cross[0].t}s ${list(s.cross.map(u => u.t === 'row' ? RN[u.k] : u.k + 1))} (a Swordfish). Those three ${s.cross[0].t}s must get their ${s.d}s from these cells, so remove ${elimText(s.elim)}.`;
+    case 'coloring': { const g0 = list(s.groups[0].map(nm)), g1 = list(s.groups[1].map(nm)), intro = `Follow ${s.d} through rows, columns and boxes where it has exactly two spots: if one spot is ${s.d}, the other isn't. That splits these cells into two groups, and exactly one group holds the ${s.d}s. Group 1: ${g0}. Group 2: ${g1}.`;
+      return s.rule === 'wrap' ? `${intro} ${nm(s.pair[0])} and ${nm(s.pair[1])} are both in group ${s.bad + 1} and see each other, so group ${s.bad + 1} can't be the ${s.d}s (colouring): remove ${elimText(s.elim)}.`
+        : `${intro} ${list(s.elim.map(([i]) => nm(i)))} ${s.elim.length > 1 ? 'each see' : 'sees'} a cell from both groups, so ${s.elim.length > 1 ? "they can't" : "it can't"} be ${s.d} (colouring): remove ${elimText(s.elim)}.` }
+    case 'ur': return `${list(s.corners.map(nm))} form a rectangle across two boxes. ${list(s.corners.filter(i => i !== s.t).map(nm))} can only be ${s.ds[0]} or ${s.ds[1]}. If ${nm(s.t)} were also ${s.ds[0]} or ${s.ds[1]}, the two digits could swap places and the puzzle would have two solutions (a unique rectangle). It has only one, so remove ${elimText(s.elim)}.`;
+    case 'xychain': { const steps = s.chain.map((i, k) => `${nm(i)} (${s.pairs[k].join(' or ')})`).join(' → '), a = s.chain[0], b = s.chain[s.chain.length - 1];
+      return `Follow this chain of two-option cells, each seeing the next: ${steps}. If ${nm(a)} isn't ${s.z}, every link forces the next cell, and ${nm(b)} ends up ${s.z}. So ${nm(a)} or ${nm(b)} is ${s.z} (an XY-chain). Any cell that sees both ends can't be ${s.z}: remove ${elimText(s.elim)}.` }
   }
 }
 function shortElim(s) {
@@ -144,6 +225,11 @@ function shortElim(s) {
     case 'nakedset': case 'hiddenset': return `There's a ${setName(s)} in ${uname(s.u)}.`;
     case 'xwing': return `Look at where ${s.d} can go in ${uname(s.lines[0])} and ${uname(s.lines[1])}: there's an X-wing.`;
     case 'ywing': return `Look at the two-option cell ${nm(s.p)} and its neighbours: there's a Y-wing.`;
+    case 'xyzwing': return `Look at the three-option cell ${nm(s.p)} and its neighbours: there's an XYZ-wing.`;
+    case 'swordfish': return `Look at where ${s.d} can go in ${list(s.lines.map(uname))}: there's a Swordfish.`;
+    case 'coloring': return `Follow the cells where ${s.d} has exactly two spots: colouring removes a ${s.d}.`;
+    case 'ur': return `Look at the rectangle ${nm(s.corners[0])}–${nm(s.corners[3])}: a unique rectangle removes a digit.`;
+    case 'xychain': return `Start at ${nm(s.chain[0])} and follow two-option cells: there's an XY-chain on ${s.z}.`;
   }
 }
 
@@ -201,17 +287,27 @@ function hint(cur, sol) {
     }
     if (used.length) { short = shortElim(steps[used[0]]) + ' It leads to a placement.'; lines.push(fin) } else lines.push(fin);
     const focus = [...new Set(used.flatMap(k => steps[k].prem))];
-    return {kind: s.type, target: s.i, d: s.d, focus, region: unit ? unit.c : [s.i],
+    const last = s.type === 'hidden' && !s.u.c.some(j => j !== s.i && !g[j]) ? 'full-house' : techOf(s);
+    const tech = [...new Set([...used.map(k => techOf(steps[k])), last])];
+    return {kind: s.type, target: s.i, d: s.d, focus, region: unit ? unit.c : [s.i], tech,
       short, long: lines.length > 1 ? lines.map((l, j) => `Step ${j + 1}. ${l}`) : lines};
   }
   // stuck: suggest the cell with the fewest options and reveal from the solution
   let i = -1, bc = 10; for (let j = 0; j < 81; j++) if (!g[j] && POP[cand[j]] < bc) { bc = POP[cand[j]]; i = j }
   if (i < 0) return null;
-  return {kind: 'search', target: i, d: sol[i], focus: [], region: [i],
+  return {kind: 'search', target: i, d: sol[i], focus: [], region: [i], tech: ['trial'],
     short: `No simple rule works here. Try ${nm(i)}: it has only ${bc} options.`,
-    long: [`None of the standard techniques (singles, pointing pairs, pairs and triples, X-wing, Y-wing) finds a step right now.`, `${nm(i)} can be ${listOr(digitsOf(cand[i]))}. Testing each one, only ${sol[i]} leads to a finished grid, so ${nm(i)} is ${sol[i]}.`]};
+    long: [`None of the techniques the hints know (singles up to XY-chains) finds a step right now.`, `${nm(i)} can be ${listOr(digitsOf(cand[i]))}. Testing each one, only ${sol[i]} leads to a finished grid, so ${nm(i)} is ${sol[i]}.`]};
 }
 
-const api = {R, C, BX, RN, nm, POP, UN, PEERS, solve, candidates, findStep, grade, hint, shuffle, place};
+function techOf(s) {
+  if (!s) return null;
+  if (s.type === 'hidden') return s.u.t === 'box' ? 'hidden-single-box' : 'hidden-single-line';
+  if (s.type === 'naked') return 'naked-single';
+  if (s.type === 'nakedset') return s.prem.length === 2 ? 'naked-pair' : 'naked-triple';
+  if (s.type === 'hiddenset') return s.prem.length === 2 ? 'hidden-pair' : 'hidden-triple';
+  return {pointing: 'pointing', claiming: 'box-line', xwing: 'x-wing', ywing: 'y-wing', xyzwing: 'xyz-wing', swordfish: 'swordfish', coloring: 'coloring', ur: 'unique-rectangle', xychain: 'xy-chain'}[s.type];
+}
+const api = {R, C, BX, RN, nm, POP, UN, PEERS, solve, candidates, findStep, grade, hint, shuffle, place, explainElim, shortElim, techOf, digitsOf};
 if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.SudokuLogic = api;
 })(this);

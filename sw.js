@@ -3,7 +3,7 @@
 // Google Fonts: cache first.
 importScripts('version.js');
 const CACHE = 'abozerudoku-' + self.ABOZERUDOKU_VERSION;
-const CORE = ['./', 'index.html', 'version.js', 'logic.js', 'puzzles.json', 'manifest.webmanifest',
+const CORE = ['./', 'index.html', 'version.js', 'logic.js', 'puzzles.json', 'techniques.json', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {

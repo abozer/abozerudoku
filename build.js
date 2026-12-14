@@ -27,7 +27,7 @@ for (let lv = 0; lv < 3; lv++) while (fresh[lv].length < need[lv]) {
 while ([3, 4, 5, 6].some(lv => fresh[lv].length < need[lv])) {
   const sol = L.solve(Array(81).fill(0), 1, true).sol, p = sol.slice();
   for (const i of L.shuffle([...Array(81).keys()])) { const v = p[i]; p[i] = 0; if (L.solve(p, 2).n !== 1) p[i] = v }
-  const r = L.grade(p).rank; if (r >= 2) add(r + 1, p, sol);
+  const r = L.grade(p).rank; if (r >= 2) add(Math.min(r, 5) + 1, p, sol); // ranks 5 and 6 both count as Extreme
 }
 // append: new global ids after the last one, new level numbers after each level's last one
 let id = Math.max(0, ...bank.map(x => x.id));

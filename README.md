@@ -28,6 +28,8 @@ The current version is in `version.js` and shown at the bottom of the page; see 
 - `puzzles.json` — the puzzle bank. Each entry: `id` (permanent global id), `level` (1–7), `n` (number within the level), `clues`, `p` (81 digits, 0 = empty).
 - `sw.js` — service worker: caches the game for offline play. Its cache is named after the version, so each release refreshes it.
 - `manifest.webmanifest`, `icons/` — app name and icons for installing.
+- `techniques.json` — the Techniques guide: text and a real example from the bank for each technique. Rebuild with `node build-techniques.js`.
+- `build-techniques.js` — builds `techniques.json`.
 - `build.js` — adds puzzles to the bank without changing existing ones. Edit `TARGET` and run `node build.js`.
 
 ## Running it

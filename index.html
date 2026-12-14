@@ -176,6 +176,59 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
  body.menu #bBack{display:block;min-height:48px;border-radius:12px;font-weight:700}
  .jump>span{flex-basis:100%}
 }
+/* Techniques guide */
+.lv button.tech{color:#ffd97a;margin-left:6px;position:relative}
+.lv button.tech::before{content:"";position:absolute;left:-6px;top:10px;bottom:10px;width:1px;background:#ffffff40}
+.lv button.tech[aria-pressed=true]{color:var(--ink)}
+#learn{display:none;max-width:1000px;margin:auto;padding:20px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body.learn #learn{display:block}
+body.learn main{display:none}
+.lhead{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.lhead h2{margin:0;font-size:clamp(26px,5vw,36px);line-height:1.1}
+.lhead button{min-height:44px;padding:8px 16px}
+.lint{color:var(--soft);max-width:68ch}
+.toc{display:grid;gap:10px;margin:18px 0 8px}
+.toc div{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.toc b{font-size:13px;color:var(--soft);min-width:96px}
+.toc button{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--btn);font-size:14px;font-weight:700}
+.tier{margin:34px 0 0;padding-top:12px;border-top:3px solid var(--line)}
+.tier h3{margin:0;font-size:22px}
+.tier>p{margin:2px 0 0;color:var(--soft)}
+.tq{display:grid;gap:12px 28px;padding:22px 0;border-bottom:1px solid var(--thin);scroll-margin-top:12px}
+.tq{grid-template-areas:"tt" "mini" "te"}
+.tq .tt{grid-area:tt}.tq .te{grid-area:te}.tq .mini{grid-area:mini}
+@media(min-width:760px){.tq{grid-template-columns:minmax(0,1fr) minmax(0,400px);grid-template-areas:"tt mini" "te mini";grid-template-rows:auto 1fr}}
+.tq h4{margin:0;font-size:20px;line-height:1.2}
+.tq h4 small{font-size:14px;font-weight:500;color:var(--soft)}
+.tq p{margin:8px 0}
+.tq ul{margin:6px 0;padding-left:20px}
+.tq h5{margin:12px 0 0;font-size:13px;color:var(--soft);font-weight:700}
+.tq .src{font-size:13px;color:var(--soft);margin:6px 0 0}
+.tq .find{background:var(--btn);border-radius:12px;padding:10px 14px;margin:10px 0}
+.tq .ans{display:none;background:var(--hint);border-radius:12px;padding:10px 14px;margin:10px 0}
+.tq.rev .ans{display:block}
+.tq .row{justify-content:start}
+.tq .row button{min-height:44px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:15px}
+.mini{container-type:inline-size;width:100%;max-width:400px;justify-self:center;align-self:start}
+.mb{display:grid;grid-template-columns:5cqw repeat(9,minmax(0,1fr));grid-template-rows:5cqw repeat(9,minmax(0,1fr));aspect-ratio:1;font-size:3.4cqw;color:var(--soft);font-weight:700}
+.mb>span{display:grid;place-items:center}
+.mc{background:var(--cell);border:solid var(--thin);border-width:0 1px 1px 0;display:grid;place-items:center;font-size:6cqw;font-weight:900;color:var(--ink);line-height:1;position:relative}
+.mc.c0{border-left:2px solid var(--line)}.mc.r0{border-top:2px solid var(--line)}
+.mc.cb{border-right-width:2px;border-right-color:var(--line)}.mc.rb{border-bottom-width:2px;border-bottom-color:var(--line)}
+.mc .n{font-size:2.9cqw;padding:1px}
+.mc .n i.dg{color:var(--user)}
+.rev .mc.r{background:var(--hint)}
+.rev .mc.k{background:var(--hintf)}
+.rev .mc.g1{background:light-dark(#cfe0ff,#24407e)}
+.rev .mc.g2{background:light-dark(#ffd9b0,#6b4414)}
+.rev .mc .n i.dg{font-weight:900}
+.rev .mc .n i.x{color:#fff;background:var(--bad);border-radius:3px;text-decoration:line-through;font-weight:900}
+.mc .pl{display:none;color:#1b8a3a}
+.rev .mc .pl{display:block}
+.rev .mc.pc .n{display:none}
+.learnl{font-size:14px;margin:-4px 0 10px!important;font-weight:500!important}
+.learnl a{color:var(--user);font-weight:700}
+@media(orientation:landscape) and (max-height:560px){body.learn header{display:flex!important}}
 @media(prefers-reduced-motion:reduce){.c.h{animation:none}}
 </style>
 </head>
@@ -234,6 +287,12 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
     <p class="ver" id="ver"></p>
   </aside>
 </main>
+<div id="learn">
+  <div class="lhead"><h2>Techniques</h2><button class="big" id="lBack">Back to puzzle</button></div>
+  <p class="lint">Sudoku never needs a lucky guess: every step follows from a rule. Here they are from simple to very hard. Examples from Intermediate on show <b>notes</b> (pencil marks), the small digits a cell can still be. Each example is a real moment from a puzzle in this game. Try to find the step, then tap <b>Show the answer</b>.</p>
+  <nav class="toc" id="ltoc" aria-label="Techniques"></nav>
+  <div id="llist"><p>Loading…</p></div>
+</div>
 <script src="version.js"></script>
 <script src="logic.js"></script>
 <script>
@@ -275,7 +334,8 @@ for(const b of $('board').querySelectorAll('.c'))cells[+b.dataset.i]=b;
 $('board').addEventListener('animationend',e=>e.target.classList.remove('h'));
 function tabs(){
  const done=solvedIds();
- $('lv').innerHTML=LV.map((n,i)=>{const ids=BANK.filter(p=>p.level===i+1);return`<button data-l="${i}" aria-pressed="${S&&S.lv===i}">${n}<span>${ids.filter(p=>done.has(p.id)).length} / ${ids.length} solved</span></button>`}).join('');
+ $('lv').innerHTML=LV.map((n,i)=>{const ids=BANK.filter(p=>p.level===i+1);return`<button data-l="${i}" aria-pressed="${S&&S.lv===i&&!inLearn()}">${n}<span>${ids.filter(p=>done.has(p.id)).length} / ${ids.length} solved</span></button>`}).join('')+
+  `<button class="tech" data-t aria-pressed="${inLearn()}">Techniques<span>simple to very hard</span></button>`;
 }
 function veil(html){$('veil').classList.remove('paused','peek');$('veilIn').innerHTML=html||'';$('veil').classList.toggle('on',!!html)}
 
@@ -291,6 +351,7 @@ function open(id){
  for(const c of cells)c.classList.remove('h');
  $('jumpL').value=S.lv;jumpRange();
  veil();save();tabs();render();
+ if(inLearn())closeLearn();
  if(document.body.classList.contains('menu'))closeMenu();
 }
 // next unsolved puzzle in a level, in number order
@@ -332,7 +393,7 @@ function renderHint(){
  const el=$('hint'),H=S&&!S.done&&S.hint;el.hidden=!H;if(!H)return;
  const h=H.h,fill=h.kind==='wrong'?`Erase ${nm(h.target)}`:`Fill in ${nm(h.target)}`;
  el.innerHTML=`<h3>${H.tier===1?'Hint':'Full explanation'}</h3><p>${esc(h.short)}</p>`+
-  (H.tier===2?`<ol>${h.long.map(l=>`<li>${esc(l.replace(/^Step \d+\. /,''))}</li>`).join('')}</ol>`:'')+
+  (H.tier===2?`<ol>${h.long.map(l=>`<li>${esc(l.replace(/^Step \d+\. /,''))}</li>`).join('')}</ol>`+learnLinks(h.tech):'')+
   `<div class="row">${H.tier===1?'<button class="big" data-h="more">Explain fully</button>':''}<button class="big ${H.tier===1?'ghost':''}" data-h="fill">${fill}</button><button class="big ghost" data-h="close">Close</button></div>`;
 }
 function finish(){
@@ -373,7 +434,7 @@ function render(){
  document.body.classList.toggle('sep',!!S.sep);
  {const i=S.sel,off=i<0||!!S.given[i]||!!S.cur[i];for(const b of $('pencil').children){const d=+b.dataset.d;b.disabled=off;b.classList.toggle('on',!off&&!!(S.notes[i]>>(d-1)&1))}}
  $('bNotes').setAttribute('aria-pressed',S.notes_on);
- for(const b of $('lv').children)b.setAttribute('aria-pressed',+b.dataset.l===S.lv);
+ for(const b of $('lv').children)b.setAttribute('aria-pressed','t' in b.dataset?inLearn():!inLearn()&&+b.dataset.l===S.lv);
  $('sId').textContent=idLabel(S.id);
  $('sMs').textContent=S.check?S.ms:'off';
  $('sTm').textContent=paused?'Paused':fmt(S.t);$('sTm').classList.toggle('pz',paused);
@@ -388,7 +449,7 @@ function render(){
 $('board').addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!busy()){S.sel=+c.dataset.i;render()}});
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)(S.notes_on&&!S.sep?note:place)(+b.dataset.d)});
 $('pencil').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)note(+b.dataset.d)});
-$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&BANK.length)nextIn(+b.dataset.l,0)});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if('t' in b.dataset)return showLearnTab();if(BANK.length)nextIn(+b.dataset.l,0)});
 $('veil').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)b.dataset.go==='up'?nextIn(S.lv+1,0):nextIn(S.lv,S.id||0);if(e.target.closest('[data-resume]')||(paused&&$('veil').classList.contains('peek')))togglePause();if(e.target.closest('[data-peek]')){S.peek=!S.peek;save();pauseVeil();render()}});
 $('hint').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;if(a==='more')hint();else if(a==='fill')fillHint();else{S.hint=null;render()}});
 $('bUndo').onclick=undo;$('bErase').onclick=()=>erase();$('bHint').onclick=hint;
@@ -422,14 +483,83 @@ const LAND=matchMedia('(orientation:landscape) and (max-height:560px)');
 function full(){const d=document.documentElement;if(LAND.matches&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
 document.querySelector('main').addEventListener('click',full);
 LAND.addEventListener('change',e=>{if(!e.matches&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
-const showMenu=()=>document.body.classList.toggle('menu',location.hash==='#menu');
+const showMenu=()=>{document.body.classList.toggle('menu',location.hash==='#menu');showLearn()};
 function closeMenu(){if(location.hash==='#menu')history.back();document.body.classList.remove('menu')}
-addEventListener('hashchange',showMenu);
+addEventListener('hashchange',()=>{learnPushed=LEARN_RE.test(location.hash);showMenu()});
 if(location.hash==='#menu')history.replaceState(null,'',location.pathname+location.search);
 $('bMenu').onclick=()=>{location.hash='menu';scrollTo(0,0)};
 $('bBack').onclick=closeMenu;
+
+// ---- Techniques guide: #techniques, or #learn-<id> for one technique; Back closes it ----
+const LEARN_RE=/^#(techniques|learn-[\w-]+)$/;let learnPushed=false,TECH=null,techDone=false;
+function inLearn(){return document.body.classList.contains('learn')}
+const techLoad=fetch('techniques.json').then(r=>r.ok?r.json():null).then(d=>{TECH=d;return d}).catch(()=>null);
+function showLearnTab(){if(location.hash==='#menu')location.replace('#techniques');else location.hash='techniques'}
+function closeLearn(){if(learnPushed&&LEARN_RE.test(location.hash))history.back();else if(LEARN_RE.test(location.hash))history.replaceState(null,'',location.pathname+location.search);learnPushed=false;document.body.classList.remove('learn');tabs();render();scrollTo(0,0)}
+function showLearn(){
+ const on=LEARN_RE.test(location.hash),was=inLearn();document.body.classList.toggle('learn',on);
+ if(on!==was&&BANK.length){tabs();render()}
+ if(!on)return;
+ techLoad.then(d=>{
+  if(!d){$('llist').innerHTML='<p>The guide didn\'t load. Reload the page to try again.</p>';return}
+  if(!techDone)renderTech(d);
+  const id=location.hash.startsWith('#learn-')?location.hash.slice(7):'',el=id&&document.getElementById('learn-'+id);
+  if(el)el.scrollIntoView({block:'start'});else if(!was)scrollTo(0,0);
+ });
+}
+function learnLinks(ids){
+ if(!TECH||!ids||!ids.length)return'';
+ const by=new Map(TECH.techniques.map(t=>[t.id,t])),ts=ids.map(i=>by.get(i)).filter(Boolean);
+ return ts.length?`<p class="learnl">Learn: ${ts.map(t=>`<a href="#learn-${t.id}">${esc(t.name)}</a>`).join(' · ')}</p>`:'';
+}
+function miniBoard(t){
+ const e=t.example,key=new Set(e.key||[]),reg=new Set(e.region||[]),g1=new Set(e.groups?e.groups[0]:[]),g2=new Set(e.groups?e.groups[1]:[]);
+ const el=new Set((e.elim||[]).map(([i,d])=>i*10+d)),pl=e.place?e.place[0]:-1,dg=new Set(e.digit?[e.digit]:e.elim?e.elim.map(x=>x[1]):[]);
+ let h='<span></span>'+[...Array(9)].map((_,c)=>`<span>${c+1}</span>`).join('');
+ for(let r=0;r<9;r++){
+  h+=`<span>${X.RN[r]}</span>`;
+  for(let c=0;c<9;c++){
+   const i=r*9+c,v=+e.g[i];
+   const cls='mc'+(c===0?' c0':'')+(r===0?' r0':'')+(c===2||c===5||c===8?' cb':'')+(r===2||r===5||r===8?' rb':'')+(key.has(i)?' k':reg.has(i)?' r':'')+(g1.has(i)?' g1':g2.has(i)?' g2':'')+(i===pl?' pc':'');
+   let inner='';
+   if(v)inner=v;
+   else{
+    if(t.marks)inner='<span class="n">'+[...Array(9)].map((_,d)=>{const on=e.cand[i]>>d&1,cl=el.has(i*10+d+1)?'x':dg.has(d+1)?'dg':'';return`<i${cl&&on?` class="${cl}"`:''}>${on?d+1:''}</i>`}).join('')+'</span>';
+    if(i===pl)inner+=`<b class="pl">${e.place[1]}</b>`;
+   }
+   h+=`<div class="${cls}" aria-label="${nm(i)}${v?', '+v:''}">${inner}</div>`;
+  }
+ }
+ return `<div class="mini"><div class="mb" role="img" aria-label="Example board for ${esc(t.name)}">${h}</div><p class="src">From ${esc(e.label)}</p></div>`;
+}
+function renderTech(d){
+ techDone=true;
+ $('ltoc').innerHTML=d.tiers.map(tr=>`<div><b>${esc(tr.name)}</b>${d.techniques.filter(t=>t.tier===tr.id).map(t=>`<button data-to="${t.id}">${esc(t.name)}</button>`).join('')}</div>`).join('');
+ $('llist').innerHTML=d.tiers.map(tr=>`<section class="tier"><h3>${esc(tr.name)}</h3><p>${esc(tr.blurb)}</p>`+d.techniques.filter(t=>t.tier===tr.id).map(t=>`
+  <article class="tq" id="learn-${t.id}">
+   <div class="tt">
+    <h4>${esc(t.name)}${t.aka?` <small>also called ${esc(t.aka)}</small>`:''}</h4>
+    <p>${esc(t.what)}</p>
+    <h5>How to spot it</h5><ul>${t.spot.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
+   </div>
+   <div class="te">
+    <h5>Example</h5>
+    <div class="find"><b>Can you find it?</b> ${esc(t.example.find)}</div>
+    <div class="ans">${esc(t.example.text)}</div>
+    <div class="row"><button class="big" data-rev>Show the answer</button>${t.practice.map((id,k)=>`<button class="big ghost" data-play="${id}">${k?'':'Play '}${esc(idLabel(id))}</button>`).join('')}</div>
+   </div>
+   ${miniBoard(t)}
+  </article>`).join('')+'</section>').join('');
+}
+$('ltoc').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)document.getElementById('learn-'+b.dataset.to).scrollIntoView({behavior:'smooth',block:'start'})});
+$('llist').addEventListener('click',e=>{
+ const r=e.target.closest('[data-rev]');if(r){const a=r.closest('.tq'),on=a.classList.toggle('rev');r.textContent=on?'Hide the answer':'Show the answer';return}
+ const p=e.target.closest('[data-play]');if(p&&BANK.length)open(+p.dataset.play);
+});
+$('lBack').onclick=closeLearn;
 document.addEventListener('keydown',e=>{
  if(!S||e.target.closest('input'))return;
+ if(inLearn()){if(e.key==='Escape')closeLearn();return}
  const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code),k=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();return undo()}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -445,7 +575,7 @@ document.addEventListener('keydown',e=>{
   if(mv===1)i=R(i)*9+(C(i)+1)%9;else if(mv===-1)i=R(i)*9+(C(i)+8)%9;else i=(i+mv+81)%81;
   S.sel=i;render()}
 });
-setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!document.body.classList.contains('menu')&&!$('veil').classList.contains('on')){S.t++;$('sTm').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!document.body.classList.contains('menu')&&!inLearn()&&!$('veil').classList.contains('on')){S.t++;$('sTm').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
 
 // installable app: offline cache + install button (does nothing where service workers aren't allowed)
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
@@ -464,6 +594,7 @@ fetch('puzzles.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json(
   if(typeof S.hints!=='object'||!S.hints)S.hints={short:0,long:0,filled:+S.hints||0}; // games saved before two-tier hints
   veil();tabs();$('jumpL').value=S.lv;jumpRange();render();if(S.done)wonVeil(false);
  }else{tabs();nextIn(2,0)}
+ if(LEARN_RE.test(location.hash))showLearn();
 }).catch(()=>veil('<h2>Puzzles didn\'t load</h2><p>Reload the page to try again.</p>'));
 }
 </script>
