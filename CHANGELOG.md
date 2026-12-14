@@ -3,6 +3,9 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.9.1 — 2026-12-14
+- The Techniques tab is now a green button with no subtitle, so it stands apart from the levels.
+
 ## 1.9.0 — 2026-12-14
 - New **Techniques** tab after Extreme: a guide to 18 techniques, from full house and hidden singles to Swordfish, colouring, unique rectangles and XY-chains. Each one explains the idea and how to spot it, shows a real moment from a puzzle in the game with a Show the answer button, and links to puzzles that use it.
 - Hints know five more techniques: XYZ-wing, Swordfish, simple colouring, unique rectangle and XY-chain. On Extreme, hints now fall back to "try this cell" about half as often.

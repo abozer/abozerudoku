@@ -177,9 +177,10 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
  .jump>span{flex-basis:100%}
 }
 /* Techniques guide */
-.lv button.tech{color:#ffd97a;margin-left:6px;position:relative}
-.lv button.tech::before{content:"";position:absolute;left:-6px;top:10px;bottom:10px;width:1px;background:#ffffff40}
-.lv button.tech[aria-pressed=true]{color:var(--ink)}
+.lv button.tech{background:#2bb39a;color:#fff;margin:4px 0 6px 12px;border-radius:10px;align-self:center;position:relative}
+.lv button.tech:hover{background:#249c86}
+.lv button.tech::before{content:"";position:absolute;left:-8px;top:8px;bottom:8px;width:1px;background:#ffffff40}
+.lv button.tech[aria-pressed=true]{background:var(--bg);color:#1f8f7b;border-radius:10px 10px 0 0;align-self:stretch;margin-bottom:0}
 #learn{display:none;max-width:1000px;margin:auto;padding:20px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
 body.learn #learn{display:block}
 body.learn main{display:none}
@@ -335,7 +336,7 @@ $('board').addEventListener('animationend',e=>e.target.classList.remove('h'));
 function tabs(){
  const done=solvedIds();
  $('lv').innerHTML=LV.map((n,i)=>{const ids=BANK.filter(p=>p.level===i+1);return`<button data-l="${i}" aria-pressed="${S&&S.lv===i&&!inLearn()}">${n}<span>${ids.filter(p=>done.has(p.id)).length} / ${ids.length} solved</span></button>`}).join('')+
-  `<button class="tech" data-t aria-pressed="${inLearn()}">Techniques<span>simple to very hard</span></button>`;
+  `<button class="tech" data-t aria-pressed="${inLearn()}">Techniques</button>`;
 }
 function veil(html){$('veil').classList.remove('paused','peek');$('veilIn').innerHTML=html||'';$('veil').classList.toggle('on',!!html)}
 
