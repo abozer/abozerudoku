@@ -191,6 +191,9 @@ body.learn main{display:none}
 .toc{display:grid;gap:10px;margin:18px 0 8px}
 .toc div{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
 .toc b{font-size:13px;color:var(--soft);min-width:96px}
+.toc button[aria-pressed=true]{background:#2bb39a;color:#fff}
+.tierl{grid-column:1/-1;margin:0!important;font-size:13px;color:var(--soft);font-weight:700}
+.pick{color:var(--soft);margin:18px 0}
 .toc button{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--btn);font-size:14px;font-weight:700;position:relative}
 .toc em,.lv button.tech em{position:absolute;top:-5px;right:-4px;font-style:normal;font-size:11px;font-weight:900;background:var(--acc);color:#fff;border-radius:8px;min-width:16px;padding:0 4px;line-height:16px;text-align:center}
 .toc em[hidden],.tq h4 em[hidden]{display:none}
@@ -200,9 +203,10 @@ body.learn main{display:none}
 .tier h3{margin:0;font-size:22px}
 .tier>p{margin:2px 0 0;color:var(--soft)}
 .tq{display:grid;gap:12px 28px;padding:22px 0;border-bottom:1px solid var(--thin);scroll-margin-top:12px}
-.tq{grid-template-areas:"tt" "mini" "te"}
+.tq{grid-template-areas:"tl" "tt" "mini" "te";border-top:3px solid var(--line);margin-top:10px}
+.tq .tierl{grid-area:tl}
 .tq .tt{grid-area:tt}.tq .te{grid-area:te}.tq .mini{grid-area:mini}
-@media(min-width:760px){.tq{grid-template-columns:minmax(0,1fr) minmax(0,400px);grid-template-areas:"tt mini" "te mini";grid-template-rows:auto 1fr}}
+@media(min-width:760px){.tq{grid-template-columns:minmax(0,1fr) minmax(0,400px);grid-template-areas:"tl tl" "tt mini" "te mini";grid-template-rows:auto auto 1fr}}
 .tq h4{margin:0;font-size:20px;line-height:1.2}
 .tq h4 small{font-size:14px;font-weight:500;color:var(--soft)}
 .tq p{margin:8px 0}
@@ -294,7 +298,7 @@ body.learn main{display:none}
 </main>
 <div id="learn">
   <div class="lhead"><h2>Techniques</h2><button class="big" id="lBack">Back to puzzle</button></div>
-  <p class="lint">Sudoku never needs a lucky guess: every step follows from a rule. Here they are from simple to very hard. Examples from Intermediate on show <b>notes</b> (pencil marks), the small digits a cell can still be. Each example is a real moment from a puzzle in this game. Try to find the step, then tap <b>Show the answer</b>, or <b>Show me another example</b> for a different board.</p>
+  <p class="lint">Sudoku never needs a lucky guess: every step follows from a rule. Here they are from simple to very hard. Examples from Intermediate on show <b>notes</b> (pencil marks), the small digits a cell can still be. Each example is a real moment from a puzzle in this game. Pick a technique, try to find the step, then tap <b>Show the answer</b>, or <b>Show me another example</b> for a different board.</p>
   <nav class="toc" id="ltoc" aria-label="Techniques"></nav>
   <div id="llist"><p>Loading…</p></div>
 </div>
@@ -490,7 +494,8 @@ document.querySelector('main').addEventListener('click',full);
 LAND.addEventListener('change',e=>{if(!e.matches&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
 const showMenu=()=>{document.body.classList.toggle('menu',location.hash==='#menu');showLearn()};
 function closeMenu(){if(location.hash==='#menu')history.back();document.body.classList.remove('menu')}
-addEventListener('hashchange',()=>{learnPushed=LEARN_RE.test(location.hash);showMenu()});
+// switching lessons replaces the hash, so Back still leaves the guide in one step
+addEventListener('hashchange',e=>{const from=new URL(e.oldURL).hash;learnPushed=LEARN_RE.test(location.hash)&&(LEARN_RE.test(from)?learnPushed:true);showMenu()});
 if(location.hash==='#menu')history.replaceState(null,'',location.pathname+location.search);
 $('bMenu').onclick=()=>{location.hash='menu';scrollTo(0,0)};
 $('bBack').onclick=closeMenu;
@@ -510,8 +515,12 @@ function showLearn(){
  techLoad.then(d=>{
   if(!d){$('llist').innerHTML='<p>The guide didn\'t load. Reload the page to try again.</p>';return}
   if(!techDone)renderTech(d);
-  const id=location.hash.startsWith('#learn-')?location.hash.slice(7):'',el=id&&document.getElementById('learn-'+id);
-  if(el)el.scrollIntoView({block:'start'});else if(!was)scrollTo(0,0);
+  const id=location.hash.startsWith('#learn-')?location.hash.slice(7):'';
+  showTech(id);
+  const el=id&&document.getElementById('learn-'+id);
+  if(el&&!was)el.scrollIntoView({block:'start'});else if(!was)scrollTo(0,0);
+  else if(el&&lessonScroll&&el.getBoundingClientRect().top>innerHeight*.5)el.scrollIntoView({behavior:'smooth',block:'start'});
+  lessonScroll=false;
  });
 }
 function learnLinks(ids){
@@ -542,15 +551,25 @@ function miniBoard(t,e){
 function renderTech(d){
  techDone=true;
  $('ltoc').innerHTML=d.tiers.map(tr=>`<div><b>${esc(tr.name)}</b>${d.techniques.filter(t=>t.tier===tr.id).map(t=>`<button data-to="${t.id}">${esc(t.name)}<em${learned()[t.id]?'':' hidden'} aria-label="done">✓</em></button>`).join('')}</div>`).join('');
- $('llist').innerHTML=d.tiers.map(tr=>`<section class="tier"><h3>${esc(tr.name)}</h3><p>${esc(tr.blurb)}</p>`+d.techniques.filter(t=>t.tier===tr.id).map(t=>`
+ $('llist').innerHTML='';
+}
+// only the chosen technique's lesson is shown, under the buttons
+function showTech(id){
+ const t=TECH&&TECH.techniques.find(t=>t.id===id);
+ for(const b of $('ltoc').querySelectorAll('[data-to]'))b.setAttribute('aria-pressed',b.dataset.to===id);
+ if(!t){$('llist').innerHTML='<p class="pick">Pick a technique above to learn it.</p>';return}
+ if(document.getElementById('learn-'+id))return;
+ const tr=TECH.tiers.find(x=>x.id===t.tier);
+ $('llist').innerHTML=`
   <article class="tq" id="learn-${t.id}" data-k="0">
+   <p class="tierl">${esc(tr.name)} · ${esc(tr.blurb)}</p>
    <div class="tt">
     <h4>${esc(t.name)}<em class="done"${learned()[t.id]?'':' hidden'} title="You've looked at an answer">✓</em>${t.aka?` <small>also called ${esc(t.aka)}</small>`:''}</h4>
     <p>${esc(t.what)}</p>
     <h5>How to spot it</h5><ul>${t.spot.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>
    </div>
    ${exampleHTML(t,0)}
-  </article>`).join('')+'</section>').join('');
+  </article>`;
 }
 // one example at a time: text and buttons, then the board
 function exampleHTML(t,k){
@@ -563,7 +582,8 @@ function exampleHTML(t,k){
    </div>
    ${miniBoard(t,e)}`;
 }
-$('ltoc').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(b)document.getElementById('learn-'+b.dataset.to).scrollIntoView({behavior:'smooth',block:'start'})});
+let lessonScroll=false; // after tapping a button, bring its lesson into view if it starts low on the screen
+$('ltoc').addEventListener('click',e=>{const b=e.target.closest('[data-to]');if(!b)return;lessonScroll=true;location.replace('#learn-'+b.dataset.to)});
 $('llist').addEventListener('click',e=>{
  const r=e.target.closest('[data-rev]');if(r){const a=r.closest('.tq'),on=a.classList.toggle('rev');r.textContent=on?'Hide the answer':'Show the answer';if(on)markLearned(a.id.slice(6));return}
  const x=e.target.closest('[data-next]');
