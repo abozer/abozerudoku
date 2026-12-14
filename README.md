@@ -1,6 +1,6 @@
-# Sudoku
+# abozerudoku
 
-A 9×9 Sudoku with 1,600 numbered puzzles across seven levels, and hints that explain the logic.
+A 9×9 Sudoku game with 1,600 numbered puzzles across seven levels, and hints that explain the logic.
 
 **Play:** https://abozer.github.io/sudoku/
 

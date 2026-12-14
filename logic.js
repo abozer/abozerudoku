@@ -1,4 +1,4 @@
-/* Sudoku logic shared by the page and the build script.
+/* abozerudoku: Sudoku logic shared by the page and the build script.
    Rows are A–I, columns 1–9: cell 0 is A1, cell 80 is I9. */
 (function (root) {
 const R = i => i / 9 | 0, C = i => i % 9, BX = i => (R(i) / 3 | 0) * 3 + (C(i) / 3 | 0);
