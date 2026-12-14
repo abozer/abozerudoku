@@ -1,0 +1,351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sudoku</title>
+<meta name="claude:search" content="A playable 9x9 Sudoku puzzle game with 1,600 puzzles across seven difficulty levels, numbered within each level such as Hard #001 from Beginner to Extreme. Players fill the grid with digits 1 to 9 using a number pad or keyboard, with pencil notes, undo, mistake checking, a timer and two-step hints that name cells by row letter A to I and column number 1 to 9. Indigo and white design with a vermilion accent, like a Japanese number-place puzzle book.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b1229);
+--ink:light-dark(#16213f,#e8ecf8);
+--soft:light-dark(#5b6788,#9aa6c8);
+--band:light-dark(#1d2f6f,#121c3d);
+--line:light-dark(#1d2f6f,#7d8fd0);
+--thin:light-dark(#c3cbe3,#2b3866);
+--cell:light-dark(#ffffff,#121b3a);
+--peer:light-dark(#eaeefa,#1a2550);
+--same:light-dark(#c9d3f2,#2a3a7a);
+--sel:light-dark(#ffd9d2,#5a2a2a);
+--acc:#e5432d;
+--hint:light-dark(#fff1c7,#4a3d12);
+--hintf:light-dark(#ffd97a,#7a6218);
+--user:light-dark(#2f55d4,#8fb0ff);
+--bad:#d81f1f;
+--btn:light-dark(#eef1fa,#18224a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--band);color:#fff;padding:18px 16px 0}
+.top{max-width:1000px;margin:auto;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:900;letter-spacing:-.01em}
+h1 b{color:var(--acc)}
+.top p{margin:0 0 4px;color:#c6cff0;font-size:15px}
+.lv{max-width:1000px;margin:14px auto 0;display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.lv button{flex:none;min-height:44px;padding:8px 14px 10px;border-radius:10px 10px 0 0;background:transparent;color:#c6cff0;font-weight:700;font-size:15px}
+.lv button span{display:block;font-size:12px;font-weight:500;opacity:.8;line-height:1.2}
+.lv button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.lv button[aria-pressed=true] span{color:var(--acc);opacity:1}
+main{max-width:1000px;margin:auto;padding:20px 16px 32px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:820px){main{grid-template-columns:minmax(0,580px) minmax(0,1fr);align-items:start}}
+.stats{display:flex;justify-content:space-between;gap:4px 10px;margin:0 0 8px 22px;font-size:15px;color:var(--soft);flex-wrap:wrap}
+.stats strong{color:var(--ink);font-variant-numeric:tabular-nums}
+.wrapb{container-type:inline-size;max-width:580px;margin:auto;width:100%;display:grid;grid-template-columns:22px minmax(0,1fr);grid-template-rows:22px auto}
+.ax{display:grid;gap:3px;font-size:13px;font-weight:700;color:var(--soft)}
+.ax>div{display:grid;gap:1px}
+.ax span{display:grid;place-items:center}
+.ax.t{grid-area:1/2;grid-template-columns:repeat(3,1fr);padding:0 3px}
+.ax.t>div{grid-template-columns:repeat(3,1fr)}
+.ax.l{grid-area:2/1;grid-template-rows:repeat(3,1fr);padding:3px 0}
+.ax.l>div{grid-template-rows:repeat(3,1fr)}
+#board{grid-area:2/2;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:3px;background:var(--line);border:3px solid var(--line);border-radius:6px;aspect-ratio:1;user-select:none;touch-action:manipulation}
+.box{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,minmax(0,1fr));gap:1px;background:var(--thin)}
+.c{position:relative;background:var(--cell);display:grid;place-items:center;font-size:6.2cqw;font-weight:700;line-height:1;padding:0;border-radius:0;color:var(--user)}
+.c.g{color:var(--ink);font-weight:900}
+.c.p{background:var(--peer)}
+.c.s{background:var(--same)}
+.c.hr{background:var(--hint)}
+.c.hf{background:var(--hintf)}
+.c.x{background:var(--sel)}
+.c.ht{box-shadow:inset 0 0 0 3px var(--acc)}
+.c.e{color:var(--bad)}
+.c.e::after{content:"";position:absolute;left:22%;right:22%;bottom:12%;height:2px;background:var(--bad)}
+.c.h{animation:pop .5s}
+@keyframes pop{40%{transform:scale(1.15);background:var(--acc);color:#fff}}
+.n{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);width:100%;height:100%;padding:6%;font-size:2.2cqw;font-weight:500;color:var(--soft)}
+.n i{font-style:normal;display:grid;place-items:center}
+.n i.m{color:var(--acc);font-weight:900}
+.veil{grid-area:2/2;z-index:1;display:none;place-items:center;text-align:center;background:color-mix(in srgb,var(--bg) 93%,transparent);border-radius:6px;padding:20px}
+.veil.on{display:grid}
+.veil h2{margin:0 0 6px;font-size:clamp(28px,6cqw,40px);line-height:1.1}
+.veil p{margin:0 0 16px;color:var(--soft)}
+.big{min-height:48px;padding:10px 22px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700}
+.ghost{background:var(--btn);color:var(--ink)}
+.row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+aside{display:grid;gap:16px}
+#hint{border-radius:14px;background:var(--hint);padding:14px 16px}
+#hint[hidden]{display:none}
+#hint h3{margin:0 0 4px;font-size:13px;font-weight:700;color:var(--soft)}
+#hint p{margin:0 0 10px;font-weight:700}
+#hint ol{margin:0 0 10px;padding-left:20px;font-size:15px}
+#hint li{margin-bottom:6px}
+#hint .row{justify-content:start}
+#hint button{min-height:44px;padding:8px 14px;border-radius:10px;font-weight:700;font-size:15px}
+.tools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.tools button{min-height:60px;border-radius:12px;background:var(--btn);display:grid;place-items:center;gap:2px;font-size:13px;font-weight:700;padding:8px 4px;position:relative}
+.tools svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tools button[aria-pressed=true]{background:var(--band);color:#fff}
+.tools em{position:absolute;top:6px;right:8px;font-style:normal;font-size:11px;background:var(--acc);color:#fff;border-radius:8px;padding:0 6px;line-height:16px}
+.pad{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px}
+@media(min-width:820px){.pad{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}}
+.pad button{min-height:56px;border-radius:12px;background:var(--btn);font-size:clamp(22px,5vw,30px);font-weight:900;color:var(--ink);display:grid;place-items:center;line-height:1;padding:6px 0}
+@media(min-width:820px){.pad button{min-height:68px}}
+.pad button small{font-size:11px;font-weight:500;color:var(--soft)}
+.pad button:disabled{opacity:.3;cursor:default}
+.pad.notes button{color:var(--user)}
+.acts{display:flex;gap:8px}
+.acts button{flex:1;min-height:48px;border-radius:12px;font-weight:700;white-space:nowrap;padding-inline:10px}
+.jump{display:flex;gap:8px;align-items:center;font-size:15px;color:var(--soft);flex-wrap:wrap}
+.jump select{max-width:100%;min-height:44px;font-size:16px;border-radius:10px;border:2px solid var(--thin);background:var(--cell);color:var(--ink);padding:6px 10px;font-weight:700}
+@media(max-width:480px){.jump>span{flex-basis:100%}}
+.jump option.now{color:var(--acc);font-weight:900}
+.jump .hash{margin-right:-4px;font-weight:700;color:var(--ink)}
+.jump button{min-height:44px;padding:8px 16px;border-radius:10px;font-weight:700}
+.opt{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft);min-height:44px;cursor:pointer}
+.opt input{width:20px;height:20px;accent-color:var(--acc)}
+.keys{font-size:13px;color:var(--soft);margin:0}
+kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-radius:4px;padding:0 5px}
+@media(prefers-reduced-motion:reduce){.c.h{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>Sudoku<b>.</b></h1>
+    <p id="best">Fill every row, column and box with 1–9.</p>
+  </div>
+  <nav class="lv" id="lv" aria-label="Difficulty"></nav>
+</header>
+<main>
+  <section>
+    <div class="stats">
+      <span><strong id="sId">–</strong></span>
+      <span>Mistakes <strong id="sMs">0</strong></span>
+      <span>Time <strong id="sTm">0:00</strong></span>
+    </div>
+    <div class="wrapb">
+      <div class="ax t" id="axT" aria-hidden="true"></div>
+      <div class="ax l" id="axL" aria-hidden="true"></div>
+      <div id="board" role="grid" aria-label="Sudoku board"></div>
+      <div class="veil on" id="veil"><div id="veilIn"><h2>Loading puzzles</h2><p>1,600 puzzles across 7 levels</p></div></div>
+    </div>
+  </section>
+  <aside>
+    <div id="hint" hidden aria-live="polite"></div>
+    <div class="tools">
+      <button id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
+      <button id="bErase" title="Erase (Backspace)"><svg viewBox="0 0 24 24"><path d="m7 21-4-4 10-10 7 7-7 7Z"/><path d="M7 21h14"/><path d="m9 11 7 7"/></svg>Erase</button>
+      <button id="bNotes" aria-pressed="false" title="Notes (N)"><svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>Notes</button>
+      <button id="bHint" title="Hint (H): press once for a short hint, again for the full explanation"><svg viewBox="0 0 24 24"><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V16h8v-1.3A7 7 0 0 0 12 2Z"/></svg>Hint<em id="hc" hidden>0</em></button>
+    </div>
+    <div class="pad" id="pad"></div>
+    <div class="acts">
+      <button class="big" id="bNew">Next puzzle</button>
+      <button class="big ghost" id="bPause">Pause</button>
+      <button class="big ghost" id="bRestart">Restart</button>
+    </div>
+    <form class="jump" id="jump">
+      <span>Go to puzzle</span>
+      <select id="jumpL" aria-label="Level"></select>
+      <label for="jumpN" class="hash">#</label>
+      <select id="jumpN" aria-label="Puzzle number"></select>
+      <button class="ghost">Open</button>
+    </form>
+    <label class="opt"><input type="checkbox" id="oCheck" checked> Mark wrong digits as I go</label>
+    <label class="opt"><input type="checkbox" id="oAuto" checked> Clear matching notes when I place a digit</label>
+    <p class="keys">Keys: <kbd>1</kbd>–<kbd>9</kbd> place · <kbd>Shift</kbd>+digit note · <kbd>N</kbd> notes mode · arrows move · <kbd>⌫</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint (press again for more)</p>
+  </aside>
+</main>
+<script src="logic.js"></script>
+<script>
+{
+const X=window.SudokuLogic;
+const LV=['Beginner','Easy','Medium','Hard','Expert','Master','Extreme'];
+const {R,C,PEERS,nm}=X;
+const $=id=>document.getElementById(id);
+let BANK=[],BYID=new Map(),S=null,paused=false;
+const KEY='sudoku7-state',BEST='sudoku7-best',SCORES='sudoku7-scores';
+const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const save=()=>{if(S){const {hint,...rest}=S;store(KEY,rest)}};
+const fmt=t=>{const h=t/3600|0,m=(t/60|0)%60,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const scores=()=>load(SCORES)||[];
+const solvedIds=()=>new Set(scores().map(s=>s.puzzle));
+// puzzles are named per level, e.g. Hard #001; the global id stays fixed behind the scenes
+const idLabel=id=>{const P=BYID.get(id);return P?`${LV[P.level-1]} #${String(P.n).padStart(3,'0')}`:'Custom puzzle'};
+
+// static pieces: tabs, pad, axis labels, board
+$('pad').innerHTML=[...Array(9)].map((_,i)=>`<button data-d="${i+1}" aria-label="${i+1}">${i+1}<small></small></button>`).join('');
+const grp=f=>[0,1,2].map(g=>`<div>${[0,1,2].map(k=>`<span>${f(g*3+k)}</span>`).join('')}</div>`).join('');
+$('axT').innerHTML=grp(k=>k+1);$('axL').innerHTML=grp(k=>X.RN[k]);
+const cells=[];
+$('board').innerHTML=[...Array(9)].map((_,bx)=>`<div class="box">${[...Array(9)].map((_,j)=>{const i=((bx/3|0)*3+(j/3|0))*9+(bx%3)*3+j%3;return`<button class="c" data-i="${i}" role="gridcell"></button>`}).join('')}</div>`).join('');
+for(const b of $('board').querySelectorAll('.c'))cells[+b.dataset.i]=b;
+$('board').addEventListener('animationend',e=>e.target.classList.remove('h'));
+function tabs(){
+ const done=solvedIds();
+ $('lv').innerHTML=LV.map((n,i)=>{const ids=BANK.filter(p=>p.level===i+1);return`<button data-l="${i}" aria-pressed="${S&&S.lv===i}">${n}<span>${ids.filter(p=>done.has(p.id)).length} / ${ids.length} solved</span></button>`}).join('');
+}
+function veil(html){$('veilIn').innerHTML=html||'';$('veil').classList.toggle('on',!!html)}
+
+function open(id){
+ const P=BYID.get(id);if(!P)return;
+ const given=[...P.p].map(Number),sol=X.solve(given,1).sol;
+ paused=false;$('bPause').textContent='Pause';
+ S={id,lv:P.level-1,given,sol,cur:given.slice(),notes:Array(81).fill(0),sel:-1,hist:[],ms:0,hints:{short:0,long:0,filled:0},t:0,done:false,
+    notes_on:S?S.notes_on:false,check:S?S.check:true,auto:S?S.auto:true,hint:null};
+ for(const c of cells)c.classList.remove('h');
+ $('jumpL').value=S.lv;jumpRange();
+ veil();save();tabs();render();
+}
+// next unsolved puzzle in a level, in number order
+function nextIn(lv,after){
+ const done=solvedIds(),list=BANK.filter(p=>p.level===lv+1).sort((a,b)=>a.n-b.n),cur=BYID.get(after);after=cur&&cur.level===lv+1?cur.n:0;
+ const pick=list.find(p=>p.n>after&&!done.has(p.id))||list.find(p=>!done.has(p.id)&&p.id!==S?.id)||list.find(p=>p.n>after)||list[0];
+ open(pick.id);
+}
+function push(){S.hist.push([S.cur.slice(),S.notes.slice(),S.ms]);if(S.hist.length>300)S.hist.shift()}
+const busy=()=>!S||S.done||paused;
+function place(d){
+ const i=S.sel;if(i<0||busy()||S.given[i])return;
+ push();
+ if(S.cur[i]===d)S.cur[i]=0;
+ else{S.cur[i]=d;S.notes[i]=0;
+  if(S.check&&d!==S.sol[i])S.ms++;
+  if(S.auto)for(const p of PEERS[i])S.notes[p]&=~(1<<(d-1));}
+ finish();
+}
+function note(d){const i=S.sel;if(i<0||busy()||S.given[i]||S.cur[i])return;push();S.notes[i]^=1<<(d-1);finish()}
+function erase(i=S.sel){if(i<0||busy()||S.given[i]||(!S.cur[i]&&!S.notes[i]))return;push();S.cur[i]=0;S.notes[i]=0;finish()}
+function undo(){if(!S.hist.length||busy())return;[S.cur,S.notes,S.ms]=S.hist.pop();finish()}
+
+// two-tier hints: first press = short nudge, second = full explanation
+function hint(){
+ if(busy())return;
+ if(!S.hint){const h=X.hint(S.cur,S.sol);if(!h)return;S.hint={tier:1,h};S.hints.short++}
+ else if(S.hint.tier===1){S.hint.tier=2;S.hints.long++}
+ save();render();
+}
+function fillHint(){
+ const h=S.hint&&S.hint.h;if(!h||busy())return;
+ if(h.kind==='wrong'){S.hint=null;return erase(h.target)}
+ const i=h.target;push();S.cur[i]=h.d;S.notes[i]=0;S.hints.filled++;S.sel=i;
+ if(S.auto)for(const p of PEERS[i])S.notes[p]&=~(1<<(h.d-1));
+ finish();cells[i].classList.remove('h');void cells[i].offsetWidth;cells[i].classList.add('h');
+}
+function renderHint(){
+ const el=$('hint'),H=S&&!S.done&&S.hint;el.hidden=!H;if(!H)return;
+ const h=H.h,fill=h.kind==='wrong'?`Erase ${nm(h.target)}`:`Fill in ${nm(h.target)}`;
+ el.innerHTML=`<h3>${H.tier===1?'Hint':'Full explanation'}</h3><p>${esc(h.short)}</p>`+
+  (H.tier===2?`<ol>${h.long.map(l=>`<li>${esc(l.replace(/^Step \d+\. /,''))}</li>`).join('')}</ol>`:'')+
+  `<div class="row">${H.tier===1?'<button class="big" data-h="more">Explain fully</button>':''}<button class="big ${H.tier===1?'ghost':''}" data-h="fill">${fill}</button><button class="big ghost" data-h="close">Close</button></div>`;
+}
+function finish(){
+ S.hint=null;
+ if(S.cur.every((v,i)=>v===S.sol[i])){
+  S.done=true;S.sel=-1;
+  const help=S.hints.short+S.hints.long+S.hints.filled;
+  // one record per solve: ready to send to a shared leaderboard later
+  const rec={puzzle:S.id,level:S.lv+1,levelNumber:BYID.get(S.id)?.n,time:S.t,mistakes:S.ms,shortHints:S.hints.short,longHints:S.hints.long,filledByHint:S.hints.filled,solvedAt:new Date().toISOString()};
+  if(S.id){const all=scores();all.push(rec);store(SCORES,all)}
+  const best=load(BEST)||{},prev=best[S.lv],isBest=!help&&(prev==null||S.t<prev);
+  if(isBest){best[S.lv]=S.t;store(BEST,best)}
+  wonVeil(isBest);tabs();jumpRange();
+ }
+ save();render();
+}
+function wonVeil(isBest){
+ const help=S.hints.short+S.hints.long+S.hints.filled;
+ veil(`<h2>Solved${isBest?' — new best!':''}</h2><p>${idLabel(S.id)} in ${fmt(S.t)}<br>${S.ms} mistake${S.ms===1?'':'s'} · ${help?`hints: ${S.hints.short} short, ${S.hints.long} full, ${S.hints.filled} filled`:'no hints'}</p><div class="row"><button class="big" data-go="next">Next ${LV[S.lv]}</button>${S.lv<6?`<button class="big ghost" data-go="up">Try ${LV[S.lv+1]}</button>`:''}</div>`);
+}
+function render(){
+ if(!S)return;
+ const sel=S.sel,sv=sel>=0?S.cur[sel]:0,peers=sel>=0?new Set(PEERS[sel]):new Set();
+ const H=S.hint,hr=new Set(H?H.h.region:[]),hf=new Set(H&&H.tier===2?H.h.focus:[]),ht=H&&H.tier===2?H.h.target:-1;
+ const count=Array(10).fill(0);for(const v of S.cur)count[v]++;
+ for(let i=0;i<81;i++){
+  const el=cells[i],v=S.cur[i],g=!!S.given[i],wrong=S.check&&v&&v!==S.sol[i];
+  const bg=i===sel?' x':hf.has(i)?' hf':hr.has(i)?' hr':sv&&v===sv?' s':peers.has(i)?' p':'';
+  el.className='c'+(g?' g':'')+bg+(i===ht?' ht':'')+(wrong?' e':'')+(el.classList.contains('h')?' h':'');
+  if(v)el.textContent=v;
+  else if(S.notes[i])el.innerHTML='<span class="n">'+[...Array(9)].map((_,d)=>`<i${sv===d+1?' class="m"':''}>${S.notes[i]>>d&1?d+1:''}</i>`).join('')+'</span>';
+  else el.textContent='';
+  el.setAttribute('aria-label',`${nm(i)}${v?', '+v:', empty'}${g?', given':''}`);
+ }
+ for(const b of $('pad').children){const d=+b.dataset.d,left=9-count[d];b.disabled=left<=0&&!S.notes_on;b.querySelector('small').textContent=left>0?left+' left':'done'}
+ $('pad').classList.toggle('notes',S.notes_on);
+ $('bNotes').setAttribute('aria-pressed',S.notes_on);
+ for(const b of $('lv').children)b.setAttribute('aria-pressed',+b.dataset.l===S.lv);
+ $('sId').textContent=idLabel(S.id);
+ $('sMs').textContent=S.check?S.ms:'off';
+ $('sTm').textContent=fmt(S.t);
+ const hn=S.hints.short+S.hints.long+S.hints.filled;$('hc').hidden=!hn;$('hc').textContent=hn;
+ $('oCheck').checked=S.check;$('oAuto').checked=S.auto;
+ const best=(load(BEST)||{})[S.lv];
+ $('best').textContent=best!=null?`Best ${LV[S.lv]} time without hints: ${fmt(best)}`:'Fill every row, column and box with 1–9.';
+ renderHint();
+}
+
+// events
+$('board').addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!busy()){S.sel=+c.dataset.i;render()}});
+$('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)(S.notes_on?note:place)(+b.dataset.d)});
+$('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&BANK.length)nextIn(+b.dataset.l,0)});
+$('veil').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)b.dataset.go==='up'?nextIn(S.lv+1,0):nextIn(S.lv,S.id||0);if(e.target.closest('[data-resume]'))togglePause()});
+$('hint').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;if(a==='more')hint();else if(a==='fill')fillHint();else{S.hint=null;render()}});
+$('bUndo').onclick=undo;$('bErase').onclick=()=>erase();$('bHint').onclick=hint;
+$('bNotes').onclick=()=>{if(!S)return;S.notes_on=!S.notes_on;save();render()};
+$('bNew').onclick=()=>{if(BANK.length)nextIn(S?S.lv:0,S?.id||0)};
+$('bRestart').onclick=()=>{if(!S)return;if(S.done)return S.id?open(S.id):null;push();S.cur=S.given.slice();S.notes=Array(81).fill(0);finish()};
+// number dropdown: lists the chosen level; starts on the current puzzle, or the first unsolved one
+function jumpRange(){
+ const lv=+$('jumpL').value,done=solvedIds(),list=BANK.filter(p=>p.level===lv+1).sort((a,b)=>a.n-b.n);
+ const cur=S&&BYID.get(S.id),pick=cur&&cur.level===lv+1?cur.n:(list.find(p=>!done.has(p.id))||list[0]).n;
+ $('jumpN').innerHTML=list.map(p=>`<option value="${p.n}"${p.n===pick?' selected':''}${cur&&p.id===cur.id?' class="now"':''}>${String(p.n).padStart(3,'0')}${done.has(p.id)?' ✓':''}</option>`).join('');
+}
+$('jumpL').onchange=jumpRange;
+$('jump').addEventListener('submit',e=>{e.preventDefault();const lv=+$('jumpL').value,n=+$('jumpN').value,P=BANK.find(p=>p.level===lv+1&&p.n===n);if(P)open(P.id)});
+$('oCheck').onchange=e=>{S.check=e.target.checked;save();render()};
+$('oAuto').onchange=e=>{S.auto=e.target.checked;save();render()};
+function togglePause(){
+ if(!S||S.done)return;paused=!paused;$('bPause').textContent=paused?'Resume':'Pause';
+ veil(paused?`<h2>Paused</h2><p>${idLabel(S.id)} · ${fmt(S.t)}</p><button class="big" data-resume>Resume</button>`:'');
+}
+$('bPause').onclick=togglePause;
+document.addEventListener('keydown',e=>{
+ if(!S||e.target.closest('input'))return;
+ const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code),k=e.key.toLowerCase();
+ if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();return undo()}
+ if(e.ctrlKey||e.metaKey||e.altKey)return;
+ if(m){e.preventDefault();return(e.shiftKey!==S.notes_on?note:place)(+m[1])}
+ if(['backspace','delete','0'].includes(k)){e.preventDefault();return erase()}
+ if(k==='n'){S.notes_on=!S.notes_on;save();return render()}
+ if(k==='h')return hint();
+ if(k==='escape'&&S.hint){S.hint=null;return render()}
+ if(k===' '&&!e.target.closest('button')){e.preventDefault();return togglePause()}
+ const mv={arrowup:-9,arrowdown:9,arrowleft:-1,arrowright:1}[k];
+ if(mv&&!busy()){e.preventDefault();let i=S.sel<0?40:S.sel;
+  if(mv===1)i=R(i)*9+(C(i)+1)%9;else if(mv===-1)i=R(i)*9+(C(i)+8)%9;else i=(i+mv+81)%81;
+  S.sel=i;render()}
+});
+setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!$('veil').classList.contains('on')){S.t++;$('sTm').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+
+fetch('puzzles.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
+ BANK=data;BYID=new Map(data.map(p=>[p.id,p]));
+ $('jumpL').innerHTML=LV.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
+ const saved=load(KEY);
+ if(saved&&Array.isArray(saved.cur)&&saved.cur.length===81){
+  S=saved;S.hist=S.hist||[];S.hint=null;S.id=S.id||null;
+  if(typeof S.hints!=='object'||!S.hints)S.hints={short:0,long:0,filled:+S.hints||0}; // games saved before two-tier hints
+  veil();tabs();$('jumpL').value=S.lv;jumpRange();render();if(S.done)wonVeil(false);
+ }else{tabs();nextIn(2,0)}
+}).catch(()=>veil('<h2>Puzzles didn\'t load</h2><p>Reload the page to try again.</p>'));
+}
+</script>
+</body>
+</html>
