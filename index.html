@@ -80,6 +80,12 @@ main{max-width:1000px;margin:auto;padding:20px max(16px,env(safe-area-inset-righ
 .n i.m{color:var(--acc);font-weight:900}
 .veil{grid-area:2/2;z-index:1;display:none;place-items:center;text-align:center;background:color-mix(in srgb,var(--bg) 93%,transparent);border-radius:6px;padding:20px}
 .veil.on{display:grid}
+/* pause: hide the board completely, or (setting) keep it visible behind a small bar */
+.veil.paused{background:var(--bg)}
+.veil.paused.peek{background:color-mix(in srgb,var(--bg) 25%,transparent);cursor:pointer}
+.veil.peek #veilIn{display:none}
+#sTm.pz{color:var(--acc)}
+.veil .row button,.veil [data-peek]{white-space:nowrap}
 .veil h2{margin:0 0 6px;font-size:clamp(28px,6cqw,40px);line-height:1.1}
 .veil p{margin:0 0 16px;color:var(--soft)}
 .big{min-height:48px;padding:10px 22px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700}
@@ -208,8 +214,8 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
     <div class="pencil" id="pencil" aria-label="Pencil notes"></div>
     <div class="acts">
       <button class="big ghost" id="bMenu">Menu</button>
-      <button class="big" id="bNew"><span class="long">Next puzzle</span><span class="short">Next</span></button>
-      <button class="big ghost" id="bPause">Pause</button>
+      <button class="big ghost" id="bNew"><span class="long">Next puzzle</span><span class="short">Next</span></button>
+      <button class="big" id="bPause">Pause</button>
       <button class="big ghost" id="bRestart">Restart</button>
     </div>
     <form class="jump" id="jump">
@@ -221,6 +227,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
     </form>
     <label class="opt"><input type="checkbox" id="oCheck" checked> Mark wrong digits as I go</label>
     <label class="opt"><input type="checkbox" id="oAuto" checked> Clear matching notes when I place a digit</label>
+    <label class="opt"><input type="checkbox" id="oPeek"> Show the board while paused</label>
     <label class="opt"><input type="checkbox" id="oSep"> Separate pencil pad for notes (no Notes switch)</label>
     <div class="inst" id="inst" hidden></div>
     <p class="keys">Keys: <kbd>1</kbd>–<kbd>9</kbd> place · <kbd>Shift</kbd>+digit note · <kbd>N</kbd> notes mode · arrows move · <kbd>⌫</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint (press again for more)</p>
@@ -270,12 +277,12 @@ function tabs(){
  const done=solvedIds();
  $('lv').innerHTML=LV.map((n,i)=>{const ids=BANK.filter(p=>p.level===i+1);return`<button data-l="${i}" aria-pressed="${S&&S.lv===i}">${n}<span>${ids.filter(p=>done.has(p.id)).length} / ${ids.length} solved</span></button>`}).join('');
 }
-function veil(html){$('veilIn').innerHTML=html||'';$('veil').classList.toggle('on',!!html)}
+function veil(html){$('veil').classList.remove('paused','peek');$('veilIn').innerHTML=html||'';$('veil').classList.toggle('on',!!html)}
 
 function open(id){
  const P=BYID.get(id);if(!P)return;
  save(); // park the current game first
- const prefs=S?{notes_on:S.notes_on,check:S.check,auto:S.auto,sep:!!S.sep}:{notes_on:false,check:true,auto:true,sep:false},kept=games()[id];
+ const prefs=S?{notes_on:S.notes_on,check:S.check,auto:S.auto,sep:!!S.sep,peek:!!S.peek}:{notes_on:false,check:true,auto:true,sep:false,peek:false},kept=games()[id];
  paused=false;$('bPause').textContent='Pause';
  if(kept&&!kept.done){const {at,...g}=kept;S={...g,hist:g.hist||[],sel:-1,hint:null,...prefs}}
  else{const given=[...P.p].map(Number),sol=X.solve(given,1).sol;
@@ -369,9 +376,9 @@ function render(){
  for(const b of $('lv').children)b.setAttribute('aria-pressed',+b.dataset.l===S.lv);
  $('sId').textContent=idLabel(S.id);
  $('sMs').textContent=S.check?S.ms:'off';
- $('sTm').textContent=fmt(S.t);
+ $('sTm').textContent=paused?'Paused':fmt(S.t);$('sTm').classList.toggle('pz',paused);
  const hn=S.hints.short+S.hints.long+S.hints.filled;$('hc').hidden=!hn;$('hc').textContent=hn;
- $('oCheck').checked=S.check;$('oAuto').checked=S.auto;$('oSep').checked=!!S.sep;
+ $('oCheck').checked=S.check;$('oAuto').checked=S.auto;$('oSep').checked=!!S.sep;$('oPeek').checked=!!S.peek;
  const best=(load(BEST)||{})[S.lv];
  $('best').textContent=best!=null?`Best ${LV[S.lv]} time without hints: ${fmt(best)}`:'Fill every row, column and box with 1–9.';
  renderHint();
@@ -382,7 +389,7 @@ $('board').addEventListener('click',e=>{const c=e.target.closest('.c');if(c&&!bu
 $('pad').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)(S.notes_on&&!S.sep?note:place)(+b.dataset.d)});
 $('pencil').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&S)note(+b.dataset.d)});
 $('lv').addEventListener('click',e=>{const b=e.target.closest('button');if(b&&BANK.length)nextIn(+b.dataset.l,0)});
-$('veil').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)b.dataset.go==='up'?nextIn(S.lv+1,0):nextIn(S.lv,S.id||0);if(e.target.closest('[data-resume]'))togglePause()});
+$('veil').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)b.dataset.go==='up'?nextIn(S.lv+1,0):nextIn(S.lv,S.id||0);if(e.target.closest('[data-resume]')||(paused&&$('veil').classList.contains('peek')))togglePause();if(e.target.closest('[data-peek]')){S.peek=!S.peek;save();pauseVeil();render()}});
 $('hint').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h;if(a==='more')hint();else if(a==='fill')fillHint();else{S.hint=null;render()}});
 $('bUndo').onclick=undo;$('bErase').onclick=()=>erase();$('bHint').onclick=hint;
 $('bNotes').onclick=()=>{if(!S)return;S.notes_on=!S.notes_on;save();render()};
@@ -398,10 +405,16 @@ $('jumpL').onchange=jumpRange;
 $('jump').addEventListener('submit',e=>{e.preventDefault();const lv=+$('jumpL').value,n=+$('jumpN').value,P=BANK.find(p=>p.level===lv+1&&p.n===n);if(P)open(P.id)});
 $('oCheck').onchange=e=>{S.check=e.target.checked;save();render()};
 $('oAuto').onchange=e=>{S.auto=e.target.checked;save();render()};
+$('oPeek').onchange=e=>{S.peek=e.target.checked;save();if(paused)pauseVeil();render()};
 $('oSep').onchange=e=>{S.sep=e.target.checked;if(S.sep)S.notes_on=false;save();render()};
 function togglePause(){
  if(!S||S.done)return;paused=!paused;$('bPause').textContent=paused?'Resume':'Pause';
- veil(paused?`<h2>Paused</h2><p>${idLabel(S.id)} · ${fmt(S.t)}</p><button class="big" data-resume>Resume</button>`:'');
+ if(paused)pauseVeil();else{veil('');$('sTm').classList.remove('pz');$('sTm').textContent=fmt(S.t)}
+}
+function pauseVeil(){
+ veil(`<h2>Paused</h2><p>${idLabel(S.id)} · ${fmt(S.t)}</p><div class="row"><button class="big" data-resume>Resume</button><button class="big ghost" data-peek>${S.peek?'Hide board':'Show board'}</button></div>`);
+ $('veil').classList.add('paused');$('veil').classList.toggle('peek',!!S.peek);$('veil').title=S.peek?'Paused: tap to resume':'';
+ $('sTm').textContent='Paused';$('sTm').classList.add('pz');
 }
 $('bPause').onclick=togglePause;
 // landscape play view: go full screen on the first tap (Android; iPhone doesn't allow it), Menu via #menu so Back closes it

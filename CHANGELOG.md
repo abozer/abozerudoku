@@ -3,6 +3,11 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.8.0 — 2026-12-14
+- Pause can keep the board visible: new setting "Show the board while paused" in the menu, and a Show board button on the pause screen. The visible board is slightly dimmed, can't be changed, and the timer reads "Paused"; tap the board or Resume to continue.
+- Pause is now the highlighted button; Next puzzle is a plain button.
+- When the board is hidden during a pause, it is now hidden completely (before, it showed faintly).
+
 ## 1.7.0 — 2026-12-14
 - New landscape layout: board on the left, Undo / Erase / Notes / Hint in a middle column, and Menu / Next / Pause / Restart above a 3×3 number pad on the right.
 - New setting: separate pencil pad. A dashed 1–9 row under the number pad adds or removes notes directly; the Notes switch is hidden. Notes already in the selected cell are highlighted on it.
