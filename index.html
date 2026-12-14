@@ -2,7 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#1d2f6f">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="abozerudoku">
 <title>abozerudoku</title>
 <meta name="claude:search" content="abozerudoku is a playable 9x9 Sudoku game with 1,600 puzzles across seven difficulty levels from Beginner to Extreme, numbered within each level such as Hard #001. Players fill the grid with digits 1 to 9 using a number pad or keyboard, with pencil notes, undo, mistake checking, a timer and two-step hints that name cells by row letter A to I and column number 1 to 9. Indigo and white design with a vermilion accent, like a Japanese number-place puzzle book.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -31,7 +39,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Zen Kaku Got
 button,input{font:inherit;color:inherit}
 button{cursor:pointer;border:0;-webkit-tap-highlight-color:transparent}
 button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{background:var(--band);color:#fff;padding:18px 16px 0}
+header{background:var(--band);color:#fff;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left))}
 .top{max-width:1000px;margin:auto;display:flex;align-items:end;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{margin:0;font-size:clamp(32px,6vw,48px);line-height:1.05;font-weight:900;letter-spacing:-.01em}
 h1 b{color:var(--acc)}
@@ -41,7 +49,7 @@ h1 b{color:var(--acc)}
 .lv button span{display:block;font-size:12px;font-weight:500;opacity:.8;line-height:1.2}
 .lv button[aria-pressed=true]{background:var(--bg);color:var(--ink)}
 .lv button[aria-pressed=true] span{color:var(--acc);opacity:1}
-main{max-width:1000px;margin:auto;padding:20px 16px 32px;display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+main{max-width:1000px;margin:auto;padding:20px max(16px,env(safe-area-inset-right)) calc(32px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
 @media(min-width:820px){main{grid-template-columns:minmax(0,580px) minmax(0,1fr);align-items:start}}
 .stats{display:flex;justify-content:space-between;gap:4px 10px;margin:0 0 8px 22px;font-size:15px;color:var(--soft);flex-wrap:wrap}
 .stats strong{color:var(--ink);font-variant-numeric:tabular-nums}
@@ -108,6 +116,9 @@ aside{display:grid;gap:16px}
 .jump button{min-height:44px;padding:8px 16px;border-radius:10px;font-weight:700}
 .opt{display:flex;align-items:center;gap:10px;font-size:15px;color:var(--soft);min-height:44px;cursor:pointer}
 .opt input{width:20px;height:20px;accent-color:var(--acc)}
+.inst{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:15px;color:var(--soft)}
+.inst[hidden]{display:none}
+.inst button{min-height:44px;padding:8px 16px;border-radius:10px;font-weight:700}
 .keys{font-size:13px;color:var(--soft);margin:0}
 kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-radius:4px;padding:0 5px}
 @media(prefers-reduced-motion:reduce){.c.h{animation:none}}
@@ -158,6 +169,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
     </form>
     <label class="opt"><input type="checkbox" id="oCheck" checked> Mark wrong digits as I go</label>
     <label class="opt"><input type="checkbox" id="oAuto" checked> Clear matching notes when I place a digit</label>
+    <div class="inst" id="inst" hidden></div>
     <p class="keys">Keys: <kbd>1</kbd>–<kbd>9</kbd> place · <kbd>Shift</kbd>+digit note · <kbd>N</kbd> notes mode · arrows move · <kbd>⌫</kbd> erase · <kbd>Ctrl</kbd>+<kbd>Z</kbd> undo · <kbd>H</kbd> hint (press again for more)</p>
   </aside>
 </main>
@@ -172,7 +184,17 @@ let BANK=[],BYID=new Map(),S=null,paused=false;
 const KEY='sudoku7-state',BEST='sudoku7-best',SCORES='sudoku7-scores';
 const load=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const store=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
-const save=()=>{if(S){const {hint,...rest}=S;store(KEY,rest)}};
+const GAMES='sudoku7-games'; // unfinished games by puzzle id, so switching puzzles keeps progress
+const games=()=>load(GAMES)||{};
+const started=g=>g.cur.some((v,i)=>v!==g.given[i])||g.notes.some(Boolean);
+function save(){
+ if(!S)return;const {hint,...rest}=S;store(KEY,rest);
+ if(!S.id)return;
+ const g=games();
+ if(!S.done&&started(S))g[S.id]={...rest,hist:rest.hist.slice(-50),sel:-1,at:Date.now()};else delete g[S.id];
+ const ids=Object.keys(g).sort((a,b)=>g[b].at-g[a].at);for(const k of ids.slice(150))delete g[k]; // keep the 150 most recent
+ store(GAMES,g);
+}
 const fmt=t=>{const h=t/3600|0,m=(t/60|0)%60,s=t%60;return(h?h+':'+String(m).padStart(2,'0'):m)+':'+String(s).padStart(2,'0')};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 const scores=()=>load(SCORES)||[];
@@ -196,10 +218,13 @@ function veil(html){$('veilIn').innerHTML=html||'';$('veil').classList.toggle('o
 
 function open(id){
  const P=BYID.get(id);if(!P)return;
- const given=[...P.p].map(Number),sol=X.solve(given,1).sol;
+ save(); // park the current game first
+ const prefs=S?{notes_on:S.notes_on,check:S.check,auto:S.auto}:{notes_on:false,check:true,auto:true},kept=games()[id];
  paused=false;$('bPause').textContent='Pause';
+ if(kept&&!kept.done){const {at,...g}=kept;S={...g,hist:g.hist||[],sel:-1,hint:null,...prefs}}
+ else{const given=[...P.p].map(Number),sol=X.solve(given,1).sol;
  S={id,lv:P.level-1,given,sol,cur:given.slice(),notes:Array(81).fill(0),sel:-1,hist:[],ms:0,hints:{short:0,long:0,filled:0},t:0,done:false,
-    notes_on:S?S.notes_on:false,check:S?S.check:true,auto:S?S.auto:true,hint:null};
+    ...prefs,hint:null}}
  for(const c of cells)c.classList.remove('h');
  $('jumpL').value=S.lv;jumpRange();
  veil();save();tabs();render();
@@ -247,7 +272,7 @@ function renderHint(){
   `<div class="row">${H.tier===1?'<button class="big" data-h="more">Explain fully</button>':''}<button class="big ${H.tier===1?'ghost':''}" data-h="fill">${fill}</button><button class="big ghost" data-h="close">Close</button></div>`;
 }
 function finish(){
- S.hint=null;
+ S.hint=null;const was=S.id&&!!games()[S.id];
  if(S.cur.every((v,i)=>v===S.sol[i])){
   S.done=true;S.sel=-1;
   const help=S.hints.short+S.hints.long+S.hints.filled;
@@ -259,6 +284,7 @@ function finish(){
   wonVeil(isBest);tabs();jumpRange();
  }
  save();render();
+ if(S.id&&!S.done&&was!==!!games()[S.id])jumpRange();
 }
 function wonVeil(isBest){
  const help=S.hints.short+S.hints.long+S.hints.filled;
@@ -304,9 +330,9 @@ $('bNew').onclick=()=>{if(BANK.length)nextIn(S?S.lv:0,S?.id||0)};
 $('bRestart').onclick=()=>{if(!S)return;if(S.done)return S.id?open(S.id):null;push();S.cur=S.given.slice();S.notes=Array(81).fill(0);finish()};
 // number dropdown: lists the chosen level; starts on the current puzzle, or the first unsolved one
 function jumpRange(){
- const lv=+$('jumpL').value,done=solvedIds(),list=BANK.filter(p=>p.level===lv+1).sort((a,b)=>a.n-b.n);
+ const lv=+$('jumpL').value,done=solvedIds(),ongoing=games(),list=BANK.filter(p=>p.level===lv+1).sort((a,b)=>a.n-b.n);
  const cur=S&&BYID.get(S.id),pick=cur&&cur.level===lv+1?cur.n:(list.find(p=>!done.has(p.id))||list[0]).n;
- $('jumpN').innerHTML=list.map(p=>`<option value="${p.n}"${p.n===pick?' selected':''}${cur&&p.id===cur.id?' class="now"':''}>${String(p.n).padStart(3,'0')}${done.has(p.id)?' ✓':''}</option>`).join('');
+ $('jumpN').innerHTML=list.map(p=>`<option value="${p.n}"${p.n===pick?' selected':''}${cur&&p.id===cur.id?' class="now"':''}>${String(p.n).padStart(3,'0')}${done.has(p.id)?' ✓':ongoing[p.id]?' …':''}</option>`).join('');
 }
 $('jumpL').onchange=jumpRange;
 $('jump').addEventListener('submit',e=>{e.preventDefault();const lv=+$('jumpL').value,n=+$('jumpN').value,P=BANK.find(p=>p.level===lv+1&&p.n===n);if(P)open(P.id)});
@@ -335,6 +361,13 @@ document.addEventListener('keydown',e=>{
 });
 setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!$('veil').classList.contains('on')){S.t++;$('sTm').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
 
+// installable app: offline cache + install button (does nothing where service workers aren't allowed)
+try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
+let ask=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').innerHTML='<button class="ghost" id="bInst">Install app</button><span>Play offline from your home screen</span>';$('inst').hidden=false});
+$('inst').addEventListener('click',async e=>{if(!e.target.closest('#bInst')||!ask)return;ask.prompt();try{await ask.userChoice}catch{}ask=null;$('inst').hidden=true});
+addEventListener('appinstalled',()=>{$('inst').hidden=true});
+if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&location.protocol==='https:'){$('inst').innerHTML='<span>To install on iPhone or iPad: tap Share, then <b>Add to Home Screen</b>.</span>';$('inst').hidden=false}
 fetch('puzzles.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
  BANK=data;BYID=new Map(data.map(p=>[p.id,p]));
  $('jumpL').innerHTML=LV.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
