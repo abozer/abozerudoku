@@ -1,5 +1,5 @@
 // Offline support for abozerudoku.
-// Game files: network first (so updates show up at once), cached copy when offline.
+// Game files: network first, always revalidated (so updates show up at once), cached copy when offline.
 // Google Fonts: cache first.
 importScripts('version.js');
 const CACHE = 'abozerudoku-' + self.ABOZERUDOKU_VERSION;
@@ -24,7 +24,9 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (url.origin !== location.origin) return;
-  e.respondWith(fetch(req).then(res => {
+  // cache: 'no-cache' makes the browser check with the server (cheap if unchanged), so a new
+  // release shows up on the next load instead of after GitHub Pages' 10-minute browser cache.
+  e.respondWith(fetch(req, {cache: 'no-cache'}).then(res => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then(c => c.put(req, copy)) }
     return res;
   }).catch(() => caches.match(req, {ignoreSearch: true})

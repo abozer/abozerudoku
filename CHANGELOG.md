@@ -3,6 +3,9 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.5.1 — 2026-12-14
+- New versions now show up on the next load. Before, the browser could keep using files up to 10 minutes old after a release.
+
 ## 1.5.0 — 2026-12-14
 - Version numbers: shown at the bottom of the page, stored with each solve record, and used to name the offline cache.
 - Added this changelog and git tags for releases.
