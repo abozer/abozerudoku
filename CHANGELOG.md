@@ -3,6 +3,10 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.6.0 — 2026-12-14
+- Phones in landscape get a play view: just the board and game buttons, using the full screen height, and full screen on Android after the first tap.
+- A Menu button opens levels, Go to puzzle and settings; Back to puzzle (or the phone's back gesture) returns. The timer pauses while the menu is open.
+
 ## 1.5.1 — 2026-12-14
 - New versions now show up on the next load. Before, the browser could keep using files up to 10 minutes old after a release.
 

@@ -124,7 +124,8 @@ aside{display:grid;gap:16px}
 kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-radius:4px;padding:0 5px}
 /* side-by-side layout on wide screens: keep the board within the window height */
 @media(min-width:820px){.wrapb{max-width:min(580px,max(320px,calc(100vh - 220px)));max-width:min(580px,max(320px,calc(100dvh - 220px)))}}
-/* phones turned sideways: slim header, board sized by screen height, controls beside it */
+/* phones turned sideways: a play view with only the board and game buttons; Menu opens the rest */
+#bMenu,#bBack{display:none}
 @media(orientation:landscape) and (max-height:560px){
  header{display:flex;align-items:end;gap:16px;padding-top:calc(4px + env(safe-area-inset-top))}
  .top{margin:0;flex:none;align-self:center}
@@ -133,16 +134,27 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
  .lv{margin:0;flex:1}
  .lv button{min-height:40px;padding:4px 12px 6px;font-size:14px;line-height:1.3}
  .lv button span{font-size:11px}
- main{max-width:none;grid-template-columns:auto minmax(0,1fr);gap:20px;padding-top:8px;padding-bottom:calc(8px + env(safe-area-inset-bottom))}
- .stats{font-size:14px;margin-bottom:2px;flex-wrap:nowrap;white-space:nowrap}
- .wrapb{--side:calc(100vh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:var(--side);max-width:none}
- @supports(height:100dvh){.wrapb{--side:calc(100dvh - 86px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
- aside{gap:10px}
+ body:not(.menu) header,body:not(.menu) .jump,body:not(.menu) .opt,body:not(.menu) .keys,body:not(.menu) .ver,body:not(.menu) #inst{display:none}
+ body:not(.menu) main{max-width:none;height:100vh;height:100dvh;margin:0;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto minmax(0,1fr);grid-template-areas:"board stats" "board side";gap:8px 20px;align-content:start;
+  padding:calc(8px + env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) calc(8px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))}
+ body:not(.menu) section{display:contents}
+ body:not(.menu) .stats{grid-area:stats;margin:0;font-size:15px;flex-wrap:nowrap;white-space:nowrap;justify-content:start;gap:20px}
+ body:not(.menu) .wrapb{grid-area:board;--side:calc(100vh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom));width:var(--side);max-width:none;margin:0}
+ @supports(height:100dvh){body:not(.menu) .wrapb{--side:calc(100dvh - 16px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}}
+ body:not(.menu) aside{grid-area:side;align-self:stretch;display:flex;flex-direction:column;gap:10px;overflow-y:auto;min-height:0}
+ body:not(.menu) aside{justify-content:space-between}
+ body:not(.menu) .tools button,body:not(.menu) .acts button{min-height:clamp(44px,14vh,60px)}
+ body:not(.menu) .pad button{min-height:clamp(52px,24vh,96px)}
+ .keys{display:none}
  .tools button{min-height:44px;grid-auto-flow:column;justify-content:center;gap:6px}
- .jump>span{flex-basis:100%}
  .pad{grid-template-columns:repeat(9,minmax(0,1fr));gap:5px}
  .pad button{min-height:52px;font-size:22px}
- .acts button{min-height:44px}
+ .acts button{min-height:44px;padding-inline:8px}
+ #bMenu{display:block}
+ body.menu main{grid-template-columns:minmax(0,1fr);max-width:640px}
+ body.menu section,body.menu .tools,body.menu .pad,body.menu .acts,body.menu #hint{display:none}
+ body.menu #bBack{display:block;min-height:48px;border-radius:12px;font-weight:700}
+ .jump>span{flex-basis:100%}
 }
 @media(prefers-reduced-motion:reduce){.c.h{animation:none}}
 </style>
@@ -170,6 +182,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
     </div>
   </section>
   <aside>
+    <button class="big" id="bBack">Back to puzzle</button>
     <div id="hint" hidden aria-live="polite"></div>
     <div class="tools">
       <button id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
@@ -179,6 +192,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
     </div>
     <div class="pad" id="pad"></div>
     <div class="acts">
+      <button class="big ghost" id="bMenu">Menu</button>
       <button class="big" id="bNew">Next puzzle</button>
       <button class="big ghost" id="bPause">Pause</button>
       <button class="big ghost" id="bRestart">Restart</button>
@@ -253,6 +267,7 @@ function open(id){
  for(const c of cells)c.classList.remove('h');
  $('jumpL').value=S.lv;jumpRange();
  veil();save();tabs();render();
+ if(document.body.classList.contains('menu'))closeMenu();
 }
 // next unsolved puzzle in a level, in number order
 function nextIn(lv,after){
@@ -368,6 +383,17 @@ function togglePause(){
  veil(paused?`<h2>Paused</h2><p>${idLabel(S.id)} · ${fmt(S.t)}</p><button class="big" data-resume>Resume</button>`:'');
 }
 $('bPause').onclick=togglePause;
+// landscape play view: go full screen on the first tap (Android; iPhone doesn't allow it), Menu via #menu so Back closes it
+const LAND=matchMedia('(orientation:landscape) and (max-height:560px)');
+function full(){const d=document.documentElement;if(LAND.matches&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
+document.querySelector('main').addEventListener('click',full);
+LAND.addEventListener('change',e=>{if(!e.matches&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
+const showMenu=()=>document.body.classList.toggle('menu',location.hash==='#menu');
+function closeMenu(){if(location.hash==='#menu')history.back();document.body.classList.remove('menu')}
+addEventListener('hashchange',showMenu);
+if(location.hash==='#menu')history.replaceState(null,'',location.pathname+location.search);
+$('bMenu').onclick=()=>{location.hash='menu';scrollTo(0,0)};
+$('bBack').onclick=closeMenu;
 document.addEventListener('keydown',e=>{
  if(!S||e.target.closest('input'))return;
  const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code),k=e.key.toLowerCase();
@@ -377,6 +403,7 @@ document.addEventListener('keydown',e=>{
  if(['backspace','delete','0'].includes(k)){e.preventDefault();return erase()}
  if(k==='n'){S.notes_on=!S.notes_on;save();return render()}
  if(k==='h')return hint();
+ if(k==='escape'&&document.body.classList.contains('menu'))return closeMenu();
  if(k==='escape'&&S.hint){S.hint=null;return render()}
  if(k===' '&&!e.target.closest('button')){e.preventDefault();return togglePause()}
  const mv={arrowup:-9,arrowdown:9,arrowleft:-1,arrowright:1}[k];
@@ -384,7 +411,7 @@ document.addEventListener('keydown',e=>{
   if(mv===1)i=R(i)*9+(C(i)+1)%9;else if(mv===-1)i=R(i)*9+(C(i)+8)%9;else i=(i+mv+81)%81;
   S.sel=i;render()}
 });
-setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!$('veil').classList.contains('on')){S.t++;$('sTm').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!document.body.classList.contains('menu')&&!$('veil').classList.contains('on')){S.t++;$('sTm').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
 
 // installable app: offline cache + install button (does nothing where service workers aren't allowed)
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
