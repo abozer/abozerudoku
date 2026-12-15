@@ -185,13 +185,14 @@ body.home #home{display:block}
 body.home main,body.home .lv,body.home #learn{display:none}
 #logo{cursor:pointer}
 #home h2{margin:22px 0 10px;font-size:20px}
+#hCont:empty+h2{margin-top:0}
 .hcont{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;text-align:left;border-radius:16px;padding:16px 20px;background:var(--acc);color:#fff}
 .hcont b{display:block;font-size:22px;line-height:1.2}
 .hcont span{opacity:.9;font-size:15px}
 .hcont em{font-style:normal;font-weight:900;font-size:18px;white-space:nowrap}
 .hlv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,40vw),1fr));gap:10px}
 body.home header{padding-bottom:16px}
-.hlv button{display:grid;gap:2px;text-align:left;border-radius:14px;padding:14px 16px;background:var(--btn);min-height:96px;align-content:start}
+.hlv button{display:grid;gap:2px;text-align:left;border-radius:14px;padding:14px 16px;background:var(--btn);align-content:start}
 .hlv b{font-size:19px}
 .hlv span{font-size:14px;color:var(--soft)}
 .hlv small{font-size:13px;font-weight:700;color:var(--acc)}
@@ -327,7 +328,7 @@ body.learn main{display:none}
   <div id="hCont"></div>
   <h2>New game</h2>
   <div class="hlv" id="hLv"></div>
-  <button class="htech" id="hTech"><b>Techniques</b><span>Learn 18 solving techniques, from simple to very hard, with real examples.</span></button>
+  <button class="htech" id="hTech"><b>Techniques</b><span>Learn 18 solving techniques with real examples.</span></button>
   <div class="inst" id="hInst" hidden></div>
   <p class="ver" id="hVer"></p>
 </div>
@@ -552,9 +553,8 @@ function renderHome(){
  const done=solvedIds(),best=load(BEST)||{};
  const g=S&&!S.done&&S.id&&started(S)?S:null;
  $('hCont').innerHTML=g?`<button class="hcont" id="hGo"><span><b>Continue ${esc(idLabel(g.id))}</b><span>${g.cur.filter(v=>!v).length} cells left · ${g.ms} mistake${g.ms===1?'':'s'}</span></span><em>${fmt(g.t)} ▶</em></button>`:'';
- const about=['Lots of clues. Singles only.','Fewer clues. Singles only.','The fewest clues for singles.','Needs pointing pairs.','Needs pairs and triples.','Needs X-wings and Y-wings.','Swordfish, chains and more.'];
  $('hLv').innerHTML=LV.map((n,i)=>{const ids=BANK.filter(p=>p.level===i+1),k=ids.filter(p=>done.has(p.id)).length;
-  return `<button data-l="${i}"><b>${n}</b><span>${about[i]}</span><span>${k} / ${ids.length} solved</span>${best[i]!=null?`<small>Best ${fmt(best[i])}</small>`:''}</button>`}).join('');
+  return `<button data-l="${i}"><b>${n}</b><span>${k} / ${ids.length} solved</span>${best[i]!=null?`<small>Best ${fmt(best[i])}</small>`:''}</button>`}).join('');
 }
 $('hLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&BANK.length)nextIn(+b.dataset.l,0)});
 $('hCont').addEventListener('click',e=>{if(e.target.closest('#hGo')){fromHome=true;location.hash='play';scrollTo(0,0)}});

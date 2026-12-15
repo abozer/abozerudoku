@@ -3,6 +3,10 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.12.1 — 2026-12-15
+- Level cards on the home screen are shorter: just the level name, solved count and best time.
+- No empty gap above "New game" when there's no game to continue; shorter Techniques text.
+
 ## 1.12.0 — 2026-12-15
 - The app now opens on a home screen instead of straight into a game. It has a **Continue** card for the game in progress (puzzle, cells left, mistakes, time), a card for each level with what it needs and how many you've solved, and Techniques.
 - Nothing starts and the timer doesn't run until you pick a game.
