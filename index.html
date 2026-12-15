@@ -141,7 +141,7 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
 /* side-by-side layout on wide screens: keep the board within the window height */
 @media(min-width:820px){.wrapb{max-width:min(580px,max(320px,calc(100vh - 220px)));max-width:min(580px,max(320px,calc(100dvh - 220px)))}}
 /* phones turned sideways: a play view with only the board and game buttons; Menu opens the rest */
-#bMenu,#bBack{display:none}
+#bMenu,#bBack,#bHome{display:none}
 @media(orientation:landscape) and (max-height:560px){
  header{display:flex;align-items:end;gap:16px;padding-top:calc(4px + env(safe-area-inset-top))}
  .top{margin:0;flex:none;align-self:center}
@@ -175,9 +175,31 @@ kbd{font:inherit;font-weight:700;color:var(--ink);background:var(--btn);border-r
  #bMenu{display:block}
  body.menu main{grid-template-columns:minmax(0,1fr);max-width:640px}
  body.menu section,body.menu .tools,body.menu .pad,body.menu .acts,body.menu #hint{display:none!important}
- body.menu #bBack{display:block;min-height:48px;border-radius:12px;font-weight:700}
+ body.menu .bk{display:flex}
+ body.menu #bBack,body.menu #bHome{display:block;min-height:48px;border-radius:12px;font-weight:700}
  .jump>span{flex-basis:100%}
 }
+/* home screen: shown when the app opens; nothing starts until you pick */
+#home{display:none;max-width:1000px;margin:auto;padding:22px max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+body.home #home{display:block}
+body.home main,body.home .lv,body.home #learn{display:none}
+#logo{cursor:pointer}
+#home h2{margin:22px 0 10px;font-size:20px}
+.hcont{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;text-align:left;border-radius:16px;padding:16px 20px;background:var(--acc);color:#fff}
+.hcont b{display:block;font-size:22px;line-height:1.2}
+.hcont span{opacity:.9;font-size:15px}
+.hcont em{font-style:normal;font-weight:900;font-size:18px;white-space:nowrap}
+.hlv{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,40vw),1fr));gap:10px}
+body.home header{padding-bottom:16px}
+.hlv button{display:grid;gap:2px;text-align:left;border-radius:14px;padding:14px 16px;background:var(--btn);min-height:96px;align-content:start}
+.hlv b{font-size:19px}
+.hlv span{font-size:14px;color:var(--soft)}
+.hlv small{font-size:13px;font-weight:700;color:var(--acc)}
+.htech{margin-top:14px;width:100%;display:grid;gap:2px;text-align:left;border-radius:14px;padding:14px 16px;background:#2bb39a;color:#fff}
+.htech b{font-size:19px}.htech span{font-size:14px;opacity:.95}
+#home .ver{margin-top:22px}
+#home .inst{margin-top:14px}
+.bk{justify-content:stretch;display:none}.bk button{flex:1}
 /* Techniques guide */
 .lv button.tech{background:#2bb39a;color:#fff;margin:4px 0 6px 12px;border-radius:10px;align-self:center;position:relative}
 .lv button.tech:hover{background:#249c86}
@@ -242,14 +264,14 @@ body.learn main{display:none}
 .rev .mc.pc .n{display:none}
 .learnl{font-size:14px;margin:-4px 0 10px!important;font-weight:500!important}
 .learnl a{color:var(--user);font-weight:700}
-@media(orientation:landscape) and (max-height:560px){body.learn header{display:flex!important}}
+@media(orientation:landscape) and (max-height:560px){body.learn header,body.home header{display:flex!important}body.home header{padding-top:calc(10px + env(safe-area-inset-top));padding-bottom:10px}}
 @media(prefers-reduced-motion:reduce){.c.h{animation:none}}
 </style>
 </head>
 <body>
 <header>
   <div class="top">
-    <h1><img class="mark" src="icons/mark.png" alt=""><svg class="logo" viewBox="0 0 586 90" role="img" aria-label="In the Key of Sudoku"><text x="20" y="70" font-family="Zen Kaku Gothic New" font-weight="900" font-size="100" letter-spacing="-4" word-spacing="-8" fill="currentColor">Key of Sudoku</text><text transform="translate(21 72.125) rotate(-90)" font-family="Zen Kaku Gothic New" font-weight="700" font-size="29.247" fill="#e5432d">In the</text></svg></h1>
+    <h1 id="logo" title="Main menu"><img class="mark" src="icons/mark.png" alt=""><svg class="logo" viewBox="0 0 586 90" role="img" aria-label="In the Key of Sudoku"><text x="20" y="70" font-family="Zen Kaku Gothic New" font-weight="900" font-size="100" letter-spacing="-4" word-spacing="-8" fill="currentColor">Key of Sudoku</text><text transform="translate(21 72.125) rotate(-90)" font-family="Zen Kaku Gothic New" font-weight="700" font-size="29.247" fill="#e5432d">In the</text></svg></h1>
     <p id="best">Fill every row, column and box with 1–9.</p>
   </div>
   <nav class="lv" id="lv" aria-label="Difficulty"></nav>
@@ -269,7 +291,7 @@ body.learn main{display:none}
     </div>
   </section>
   <aside>
-    <button class="big" id="bBack">Back to puzzle</button>
+    <div class="row bk"><button class="big" id="bBack">Back to puzzle</button><button class="big ghost" id="bHome">Main menu</button></div>
     <div id="hint" hidden aria-live="polite"></div>
     <div class="tools">
       <button id="bUndo" title="Undo (Ctrl+Z)"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>Undo</button>
@@ -301,8 +323,16 @@ body.learn main{display:none}
     <p class="ver" id="ver"></p>
   </aside>
 </main>
+<div id="home">
+  <div id="hCont"></div>
+  <h2>New game</h2>
+  <div class="hlv" id="hLv"></div>
+  <button class="htech" id="hTech"><b>Techniques</b><span>Learn 18 solving techniques, from simple to very hard, with real examples.</span></button>
+  <div class="inst" id="hInst" hidden></div>
+  <p class="ver" id="hVer"></p>
+</div>
 <div id="learn">
-  <div class="lhead"><h2>Techniques</h2><button class="big" id="lBack">Back to puzzle</button></div>
+  <div class="lhead"><h2>Techniques</h2><button class="big" id="lBack">Back</button></div>
   <p class="lint">Sudoku never needs a lucky guess: every step follows from a rule. Here they are from simple to very hard. Examples from Intermediate on show <b>notes</b> (pencil marks), the small digits a cell can still be. Each example is a real moment from a puzzle in this game. Pick a technique, try to find the step, then tap <b>Show the answer</b>, or <b>Show me another example</b> for a different board.</p>
   <nav class="toc" id="ltoc" aria-label="Techniques"></nav>
   <p class="lreset"><button class="ghost" id="lReset" hidden>Reset techniques progress</button></p>
@@ -366,8 +396,10 @@ function open(id){
  for(const c of cells)c.classList.remove('h');
  $('jumpL').value=S.lv;jumpRange();
  veil();save();tabs();render();
- if(inLearn())closeLearn();
- if(document.body.classList.contains('menu'))closeMenu();
+ if(inLearn()){learnPushed=false;document.body.classList.remove('learn');location.replace('#play');scrollTo(0,0)}
+ else if(document.body.classList.contains('menu'))closeMenu();
+ else if(location.hash!=='#play'){fromHome=true;location.hash='play';scrollTo(0,0)}
+ route();
 }
 // next unsolved puzzle in a level, in number order
 function nextIn(lv,after){
@@ -498,10 +530,39 @@ const LAND=matchMedia('(orientation:landscape) and (max-height:560px)');
 function full(){const d=document.documentElement;if(LAND.matches&&!document.fullscreenElement&&d.requestFullscreen)d.requestFullscreen({navigationUI:'hide'}).catch(()=>{})}
 document.querySelector('main').addEventListener('click',full);
 LAND.addEventListener('change',e=>{if(!e.matches&&document.fullscreenElement)document.exitFullscreen().catch(()=>{})});
-const showMenu=()=>{document.body.classList.toggle('menu',location.hash==='#menu');showLearn()};
+// screens by address: no hash = home, #play = the game, #menu = landscape menu, #techniques / #learn-… = the guide
+function route(){
+ const h=location.hash,home=!S?!/^#(techniques|learn-)/.test(h):(h===''||h==='#');
+ const was=document.body.classList.contains('home');
+ document.body.classList.toggle('home',home);
+ document.body.classList.toggle('menu',h==='#menu');
+ if(home&&BANK.length)renderHome();
+ if(was&&!home&&BANK.length){tabs();render()}
+ showLearn();
+}
+const showMenu=route;
+// Main menu: step back through history when the game was opened from home (so Back works naturally); otherwise just switch
+let fromHome=false;
+function goHome(){
+ if(fromHome&&(location.hash==='#play'||location.hash==='#menu'))history.go(location.hash==='#menu'?-2:-1);
+ else{history.replaceState(null,'',location.pathname+location.search);route();scrollTo(0,0)}
+}
+$('logo').onclick=()=>{if(!document.body.classList.contains('home'))goHome()};
+function renderHome(){
+ const done=solvedIds(),best=load(BEST)||{};
+ const g=S&&!S.done&&S.id&&started(S)?S:null;
+ $('hCont').innerHTML=g?`<button class="hcont" id="hGo"><span><b>Continue ${esc(idLabel(g.id))}</b><span>${g.cur.filter(v=>!v).length} cells left · ${g.ms} mistake${g.ms===1?'':'s'}</span></span><em>${fmt(g.t)} ▶</em></button>`:'';
+ const about=['Lots of clues. Singles only.','Fewer clues. Singles only.','The fewest clues for singles.','Needs pointing pairs.','Needs pairs and triples.','Needs X-wings and Y-wings.','Swordfish, chains and more.'];
+ $('hLv').innerHTML=LV.map((n,i)=>{const ids=BANK.filter(p=>p.level===i+1),k=ids.filter(p=>done.has(p.id)).length;
+  return `<button data-l="${i}"><b>${n}</b><span>${about[i]}</span><span>${k} / ${ids.length} solved</span>${best[i]!=null?`<small>Best ${fmt(best[i])}</small>`:''}</button>`}).join('');
+}
+$('hLv').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(b&&BANK.length)nextIn(+b.dataset.l,0)});
+$('hCont').addEventListener('click',e=>{if(e.target.closest('#hGo')){fromHome=true;location.hash='play';scrollTo(0,0)}});
+$('hTech').onclick=()=>{location.hash='techniques'};
+$('bHome').onclick=goHome;
 function closeMenu(){if(location.hash==='#menu')history.back();document.body.classList.remove('menu')}
 // switching lessons replaces the hash, so Back still leaves the guide in one step
-addEventListener('hashchange',e=>{const from=new URL(e.oldURL).hash;learnPushed=LEARN_RE.test(location.hash)&&(LEARN_RE.test(from)?learnPushed:true);showMenu()});
+addEventListener('hashchange',e=>{const from=new URL(e.oldURL).hash;if(!location.hash)fromHome=false;learnPushed=LEARN_RE.test(location.hash)&&(LEARN_RE.test(from)?learnPushed:true);showMenu()});
 if(location.hash==='#menu')history.replaceState(null,'',location.pathname+location.search);
 $('bMenu').onclick=()=>{location.hash='menu';scrollTo(0,0)};
 $('bBack').onclick=closeMenu;
@@ -616,6 +677,7 @@ $('lBack').onclick=closeLearn;
 document.addEventListener('keydown',e=>{
  if(!S||e.target.closest('input'))return;
  if(inLearn()){if(e.key==='Escape')closeLearn();return}
+ if(document.body.classList.contains('home'))return;
  const m=/^(?:Digit|Numpad)([1-9])$/.exec(e.code),k=e.key.toLowerCase();
  if((e.ctrlKey||e.metaKey)&&k==='z'){e.preventDefault();return undo()}
  if(e.ctrlKey||e.metaKey||e.altKey)return;
@@ -631,26 +693,27 @@ document.addEventListener('keydown',e=>{
   if(mv===1)i=R(i)*9+(C(i)+1)%9;else if(mv===-1)i=R(i)*9+(C(i)+8)%9;else i=(i+mv+81)%81;
   S.sel=i;render()}
 });
-setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!document.body.classList.contains('menu')&&!inLearn()&&!$('veil').classList.contains('on')){S.t++;$('sTm').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
+setInterval(()=>{if(S&&!S.done&&!paused&&!document.hidden&&!document.body.classList.contains('menu')&&!document.body.classList.contains('home')&&!inLearn()&&!$('veil').classList.contains('on')){S.t++;$('sTm').textContent=fmt(S.t);if(S.t%5===0)save()}},1000);
 
 // installable app: offline cache + install button (does nothing where service workers aren't allowed)
 try{if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch{}
 let ask=null;const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').innerHTML='<button class="ghost" id="bInst">Install app</button><span>Play offline from your home screen</span>';$('inst').hidden=false});
-$('inst').addEventListener('click',async e=>{if(!e.target.closest('#bInst')||!ask)return;ask.prompt();try{await ask.userChoice}catch{}ask=null;$('inst').hidden=true});
-addEventListener('appinstalled',()=>{$('inst').hidden=true});
-if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&location.protocol==='https:'){$('inst').innerHTML='<span>To install on iPhone or iPad: tap Share, then <b>Add to Home Screen</b>.</span>';$('inst').hidden=false}
+const instShow=html=>{for(const el of [$('inst'),$('hInst')]){el.innerHTML=html;el.hidden=false}};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;instShow('<button class="ghost bInst">Install app</button><span>Play offline from your home screen</span>')});
+for(const el of [$('inst'),$('hInst')])el.addEventListener('click',async e=>{if(!e.target.closest('.bInst')||!ask)return;ask.prompt();try{await ask.userChoice}catch{}ask=null;$('inst').hidden=$('hInst').hidden=true});
+addEventListener('appinstalled',()=>{$('inst').hidden=$('hInst').hidden=true});
+if(!standalone&&/iPhone|iPad|iPod/.test(navigator.userAgent)&&location.protocol==='https:')instShow('<span>To install on iPhone or iPad: tap Share, then <b>Add to Home Screen</b>.</span>')
 fetch('puzzles.json').then(r=>{if(!r.ok)throw new Error(r.status);return r.json()}).then(data=>{
  BANK=data;BYID=new Map(data.map(p=>[p.id,p]));
- $('ver').innerHTML=`In the Key of Sudoku v${VERSION} · ${data.length.toLocaleString('en')} puzzles · by <b>abOZER</b>`;
+ $('ver').innerHTML=$('hVer').innerHTML=`In the Key of Sudoku v${VERSION} · ${data.length.toLocaleString('en')} puzzles · by <b>abOZER</b>`;
  $('jumpL').innerHTML=LV.map((n,i)=>`<option value="${i}">${n}</option>`).join('');
  const saved=load(KEY);
  if(saved&&Array.isArray(saved.cur)&&saved.cur.length===81){
   S=saved;S.hist=S.hist||[];S.hint=null;S.id=S.id||null;
   if(typeof S.hints!=='object'||!S.hints)S.hints={short:0,long:0,filled:+S.hints||0}; // games saved before two-tier hints
   veil();tabs();$('jumpL').value=S.lv;jumpRange();render();if(S.done)wonVeil(false);
- }else{tabs();nextIn(2,0)}
- if(LEARN_RE.test(location.hash))showLearn();
+ }else tabs();
+ route();
 }).catch(()=>veil('<h2>Puzzles didn\'t load</h2><p>Reload the page to try again.</p>'));
 }
 </script>

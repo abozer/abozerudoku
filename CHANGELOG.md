@@ -3,6 +3,11 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.12.0 — 2026-12-15
+- The app now opens on a home screen instead of straight into a game. It has a **Continue** card for the game in progress (puzzle, cells left, mistakes, time), a card for each level with what it needs and how many you've solved, and Techniques.
+- Nothing starts and the timer doesn't run until you pick a game.
+- Back from a game returns to the home screen; so does tapping the logo, or **Main menu** in the landscape menu.
+
 ## 1.11.2 — 2026-12-15
 - The clef from the app icon now sits in the header, just left of the logo (a transparent version, so it looks the same in light and dark mode).
 
