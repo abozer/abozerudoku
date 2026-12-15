@@ -32,6 +32,7 @@ The current version is in `version.js` and shown at the bottom of the page; see 
 - `manifest.webmanifest`, `icons/` — app name and icons for installing.
 - `techniques.json` — the Techniques guide: text and a real example from the bank for each technique. Rebuild with `node build-techniques.js`.
 - `build-techniques.js` — builds `techniques.json`.
+- `build-icons.js` — draws the app icons in `icons/` (a treble clef with 1–9 in its holes). Run `node build-icons.js`.
 - `build.js` — adds puzzles to the bank without changing existing ones. Edit `TARGET` and run `node build.js`.
 
 ## Running it

@@ -3,6 +3,9 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.11.1 — 2026-12-15
+- New app icon: a red treble clef on navy with the digits 1–9 fitted into its holes and curves. Android's version keeps the clef inside the safe zone so no icon shape crops it; the iPhone version is full-bleed.
+
 ## 1.11.0 — 2026-12-15
 - New name: **In the Key of Sudoku**, by abOZER. New logo: "Key of Sudoku" with "In the" set vertically beside the K, exactly the K's height. The installed app is called "Sudoku Key" under its icon.
 - "by abOZER" is at the bottom of the menu, with the version number.
