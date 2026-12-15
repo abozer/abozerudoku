@@ -29,14 +29,16 @@ function layout(clefH){
   for(let yy=Math.max(0,sy-best*2);yy<Math.min(N,sy+best*2);yy++)for(let xx=Math.max(0,sx-best*2);xx<Math.min(N,sx+best*2);xx++)if(Math.hypot(xx-sx,yy-sy)<best*1.6)used[yy*N+xx]=1;
  }
  if(spots.length<9)throw new Error('found only '+spots.length+' pockets');
- return {fs,x,y,spots};
+ return {fs,x,y,spots,box:[x0,y0,x1,y1]};
 }
 // the digits are placed once on a full-size clef, then the whole drawing is scaled, so every icon matches
 let BASE=null;
 function svg(size,clefH,rounded){
- const L=BASE=BASE||layout(440),k=clefH/440;
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="'+size+'" height="'+size+'">'+
-  '<rect width="512" height="512" '+(rounded?'rx="112"':'')+' fill="'+NAVY+'"/>'+
+ const L=BASE=BASE||layout(440),k=clefH/440,mark=rounded==='mark';
+ // the header mark: no tile, cropped to the clef, 'size' is its height
+ const [bx0,by0,bx1,by1]=L.box,vb=mark?[bx0-2,by0-2,bx1-bx0+4,by1-by0+4]:[0,0,512,512],w=mark?Math.round(size*vb[2]/vb[3]):size;
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+vb.join(' ')+'" width="'+w+'" height="'+size+'">'+
+  (mark?'':'<rect width="512" height="512" '+(rounded?'rx="112"':'')+' fill="'+NAVY+'"/>')+
   '<g transform="translate(256 256) scale('+k+') translate(-256 -256)">'+
   '<text x="'+L.x.toFixed(1)+'" y="'+L.y.toFixed(1)+'" font-family="Noto Music" font-size="'+L.fs.toFixed(1)+'" fill="'+RED+'">'+CLEF+'</text>'+
   L.spots.map((s,j)=>'<text x="'+s.x+'" y="'+(s.y+1)+'" font-family="Zen Kaku Gothic New" font-weight="900" font-size="'+(s.r*1.7).toFixed(1)+'" fill="#fff" text-anchor="middle" dominant-baseline="central">'+ORDER[j]+'</text>').join('')+'</g></svg>';
@@ -51,6 +53,7 @@ const ICONS = [
   ['icon-192.png', 192, 440, true],
   ['icon-maskable-512.png', 512, 330, false], // Android crops to a circle or squircle: full-bleed, clef inside the safe zone
   ['apple-touch-icon.png', 180, 400, false],  // iOS rounds the corners itself
+  ['mark.png', 240, 440, 'mark'],             // the page header: just the clef and digits, transparent
 ];
 
 (async () => {
@@ -61,7 +64,7 @@ const ICONS = [
   for (const [name, size, clefH, rounded] of ICONS) {
     await p.setViewportSize({width: size, height: size});
     await p.evaluate(([s, h, r]) => window.draw(s, h, r), [size, clefH, rounded]);
-    await p.locator('svg').screenshot({path: path.join(__dirname, 'icons', name), omitBackground: rounded});
+    await p.locator('svg').screenshot({path: path.join(__dirname, 'icons', name), omitBackground: !!rounded});
     console.log('wrote icons/' + name);
   }
   await b.close();

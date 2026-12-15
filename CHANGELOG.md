@@ -3,6 +3,9 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.11.2 — 2026-12-15
+- The clef from the app icon now sits in the header, just left of the logo (a transparent version, so it looks the same in light and dark mode).
+
 ## 1.11.1 — 2026-12-15
 - New app icon: a red treble clef on navy with the digits 1–9 fitted into its holes and curves. Android's version keeps the clef inside the safe zone so no icon shape crops it; the iPhone version is full-bleed.
 
