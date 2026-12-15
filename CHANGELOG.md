@@ -3,6 +3,9 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.10.2 — 2026-12-15
+- New "Reset techniques progress" button under the technique buttons (shown once you have a ✓). It asks first, then clears every ✓; puzzles and scores are kept.
+
 ## 1.10.1 — 2026-12-14
 - The Techniques guide shows just the technique buttons; tapping one opens only that lesson underneath, and the chosen button is highlighted. Back leaves the guide in one step, however many lessons you opened.
 

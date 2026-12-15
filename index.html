@@ -194,6 +194,9 @@ body.learn main{display:none}
 .toc button[aria-pressed=true]{background:#2bb39a;color:#fff}
 .tierl{grid-column:1/-1;margin:0!important;font-size:13px;color:var(--soft);font-weight:700}
 .pick{color:var(--soft);margin:18px 0}
+.lreset{margin:4px 0 0}
+.lreset button{min-height:36px;padding:4px 14px;border-radius:18px;font-size:14px;font-weight:700;color:var(--soft)}
+.lreset button[hidden]{display:none}
 .toc button{min-height:36px;padding:4px 12px;border-radius:18px;background:var(--btn);font-size:14px;font-weight:700;position:relative}
 .toc em,.lv button.tech em{position:absolute;top:-5px;right:-4px;font-style:normal;font-size:11px;font-weight:900;background:var(--acc);color:#fff;border-radius:8px;min-width:16px;padding:0 4px;line-height:16px;text-align:center}
 .toc em[hidden],.tq h4 em[hidden]{display:none}
@@ -300,6 +303,7 @@ body.learn main{display:none}
   <div class="lhead"><h2>Techniques</h2><button class="big" id="lBack">Back to puzzle</button></div>
   <p class="lint">Sudoku never needs a lucky guess: every step follows from a rule. Here they are from simple to very hard. Examples from Intermediate on show <b>notes</b> (pencil marks), the small digits a cell can still be. Each example is a real moment from a puzzle in this game. Pick a technique, try to find the step, then tap <b>Show the answer</b>, or <b>Show me another example</b> for a different board.</p>
   <nav class="toc" id="ltoc" aria-label="Techniques"></nav>
+  <p class="lreset"><button class="ghost" id="lReset" hidden>Reset techniques progress</button></p>
   <div id="llist"><p>Loading…</p></div>
 </div>
 <script src="version.js"></script>
@@ -551,7 +555,7 @@ function miniBoard(t,e){
 function renderTech(d){
  techDone=true;
  $('ltoc').innerHTML=d.tiers.map(tr=>`<div><b>${esc(tr.name)}</b>${d.techniques.filter(t=>t.tier===tr.id).map(t=>`<button data-to="${t.id}">${esc(t.name)}<em${learned()[t.id]?'':' hidden'} aria-label="done">✓</em></button>`).join('')}</div>`).join('');
- $('llist').innerHTML='';
+ $('llist').innerHTML='';resetShow();
 }
 // only the chosen technique's lesson is shown, under the buttons
 function showTech(id){
@@ -592,11 +596,19 @@ $('llist').addEventListener('click',e=>{
   a.querySelector('[data-next]').focus({preventScroll:true});return}
  const p=e.target.closest('[data-play]');if(p&&BANK.length)open(+p.dataset.play);
 });
+// progress reset: clears every ✓ (asks first)
+function resetShow(){$('lReset').hidden=!Object.keys(learned()).length}
+$('lReset').onclick=()=>{
+ if(!confirm('Reset techniques progress? This clears every ✓. Your puzzles and scores are kept.'))return;
+ store(LEARNED,{});
+ for(const e of document.querySelectorAll('#ltoc em,.tq h4 .done'))e.hidden=true;
+ resetShow();tabs();
+};
 function markLearned(id){
  const l=learned();if(!l[id]){l[id]=Date.now();store(LEARNED,l)}
  const b=document.querySelector(`#ltoc [data-to="${id}"] em`);if(b)b.hidden=false;
  const h=document.querySelector(`#learn-${id} h4 .done`);if(h)h.hidden=false;
- tabs();
+ tabs();resetShow();
 }
 $('lBack').onclick=closeLearn;
 document.addEventListener('keydown',e=>{
