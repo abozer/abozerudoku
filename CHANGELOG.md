@@ -3,6 +3,11 @@
 Versions follow MAJOR.MINOR.PATCH. The current version lives in `version.js`.
 Puzzle numbers (for example "Hard #017") never change between versions.
 
+## 1.11.0 — 2026-12-15
+- New name: **In the Key of Sudoku**, by abOZER. New logo: "Key of Sudoku" with "In the" set vertically beside the K, exactly the K's height. The installed app is called "Sudoku Key" under its icon.
+- "by abOZER" is at the bottom of the menu, with the version number.
+- The web address, saved games, progress and puzzle numbers are unchanged.
+
 ## 1.10.2 — 2026-12-15
 - New "Reset techniques progress" button under the technique buttons (shown once you have a ✓). It asks first, then clears every ✓; puzzles and scores are kept.
 

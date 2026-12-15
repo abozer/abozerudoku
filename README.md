@@ -1,4 +1,6 @@
-# abozerudoku
+# In the Key of Sudoku
+
+by abOZER
 
 A 9×9 Sudoku game with 1,600 numbered puzzles across seven levels, and hints that explain the logic.
 

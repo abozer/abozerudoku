@@ -1,6 +1,6 @@
 {
-  "name": "abozerudoku",
-  "short_name": "abozerudoku",
+  "name": "In the Key of Sudoku",
+  "short_name": "Sudoku Key",
   "description": "Sudoku with 1,600 numbered puzzles and hints that explain the logic.",
   "start_url": "./",
   "scope": "./",
